@@ -4,8 +4,8 @@
  */
 
 const SITE_NAME = 'SmartOneDev'
-const SITE_URL = 'https://smartonedev.vercel.app'
-const DEFAULT_IMAGE = 'https://smartonedev.vercel.app/assets/images/light-smartone.png'
+const SITE_URL = 'https://smartonedev.smkantartika1sda.sch.id'
+const DEFAULT_IMAGE = `${SITE_URL}/assets/images/light-smartone.png`
 
 /**
  * @param {Object} options
@@ -15,10 +15,11 @@ const DEFAULT_IMAGE = 'https://smartonedev.vercel.app/assets/images/light-smarto
  * @param {string} [options.type]      - OG type (default: 'website')
  * @param {string} [options.path]      - Path halaman untuk og:url & canonical (misal '/tracker')
  */
-export function useSeoMeta({ title, description, image, type = 'website', path = '' } = {}) {
+export function useSeoMeta({ title, description, image, type = 'website', path = '/' } = {}) {
   const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME
   const ogImage = image || DEFAULT_IMAGE
-  const pageUrl = SITE_URL + path
+  const normalizedPath = path ? (path.startsWith('/') ? path : `/${path}`) : '/'
+  const pageUrl = `${SITE_URL}${normalizedPath}`
 
   // Helpers
   const setMeta = (selector, attr, value) => {
