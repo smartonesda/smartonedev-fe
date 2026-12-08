@@ -1177,40 +1177,42 @@ const removeCredential = (index) => {
 </template>
 
 <style scoped>
-.swiss-input {
-  width: 100%;
-  min-height: 44px;
-  padding: 0.625rem 0.875rem;
-  background-color: var(--color-swiss-ground);
-  border: 1px solid color-mix(in srgb, var(--color-swiss-ink) 28%, transparent);
-  border-radius: 2px;
-  font-size: 0.875rem;
-  color: var(--color-swiss-ink);
-  transition: border-color 150ms ease, box-shadow 150ms ease;
-}
-
-.swiss-input::placeholder,
-.swiss-textarea::placeholder {
-  color: var(--color-swiss-muted);
-}
-
-.swiss-input:focus,
-.swiss-textarea:focus {
-  outline: none;
-  border-color: var(--color-swiss-ink);
-  box-shadow: 0 0 0 1px var(--color-swiss-ink);
-}
-
-.swiss-textarea {
-  width: 100%;
-  padding: 0.625rem 0.875rem;
-  background-color: var(--color-swiss-ground);
-  border: 1px solid color-mix(in srgb, var(--color-swiss-ink) 28%, transparent);
-  border-radius: 2px;
-  font-size: 0.875rem;
-  color: var(--color-swiss-ink);
-  resize: vertical;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+@layer components {
+  .swiss-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.625rem 0.875rem;
+    background-color: var(--color-swiss-ground);
+    border: 1px solid color-mix(in srgb, var(--color-swiss-ink) 28%, transparent);
+    border-radius: 2px;
+    font-size: 0.875rem;
+    color: var(--color-swiss-ink);
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  
+  .swiss-input::placeholder,
+  .swiss-textarea::placeholder {
+    color: var(--color-swiss-muted);
+  }
+  
+  .swiss-input:focus,
+  .swiss-textarea:focus {
+    outline: none;
+    border-color: var(--color-swiss-ink);
+    box-shadow: 0 0 0 1px var(--color-swiss-ink);
+  }
+  
+  .swiss-textarea {
+    width: 100%;
+    padding: 0.625rem 0.875rem;
+    background-color: var(--color-swiss-ground);
+    border: 1px solid color-mix(in srgb, var(--color-swiss-ink) 28%, transparent);
+    border-radius: 2px;
+    font-size: 0.875rem;
+    color: var(--color-swiss-ink);
+    resize: vertical;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
 }
 
 input:-webkit-autofill,
