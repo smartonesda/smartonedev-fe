@@ -1,32 +1,28 @@
 <script setup>
-import { ref, onMounted, computed, watch } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import NavbarComponent from '@/components/NavbarComponent.vue'
 import FooterComponent from '@/components/FooterComponent.vue'
 import Hero from '../components/Hero.vue'
 import FilterBar from '../components/FilterBar.vue'
 import ProjectGrid from '../components/ProjectGrid.vue'
-import Breadcrumb from '../components/Breadcrumb.vue'
 import { useProjectStore } from '../stores/useProjectStore.js'
 import { useCategoryStore } from '@/stores/categories'
 import { ProjectService } from '../services/project.service.js'
 import { useSeoMeta } from '@/composables/useSeoMeta'
 
-// Setup page specific meta tags
 useSeoMeta({
-  title: 'Karya Siswa',
-  description: 'Kumpulan karya terbaik siswa Rekayasa Perangkat Lunak SMKS Antartika 1 Sidoarjo.',
+  title: 'Galeri Karya Siswa',
+  description: 'Kumpulan karya perangkat lunak nyata siswa Rekayasa Perangkat Lunak SMKS Antartika 1 Sidoarjo.',
   path: '/karya',
 })
 
 const projectStore = useProjectStore()
 const categoryStore = useCategoryStore()
 
-// State registers
 const search = ref('')
 const selectedCategory = ref('All')
 const sortBy = ref('Terbaru')
 
-// Static options mapping
 const sortOptions = ['Terbaru', 'Populer', 'Nama A-Z']
 
 const categories = computed(() => {
@@ -34,7 +30,6 @@ const categories = computed(() => {
   return ['All', ...categoryNames]
 })
 
-// Resolve queries dynamically on client side
 const filteredProjects = computed(() => {
   return ProjectService.filterProjects(projectStore.projects, {
     search: search.value,
@@ -42,6 +37,16 @@ const filteredProjects = computed(() => {
     sortBy: sortBy.value,
   })
 })
+
+const openCollabCount = computed(() => {
+  return projectStore.projects.filter((p) => Boolean(p.collab_open)).length
+})
+
+const resetFilters = () => {
+  search.value = ''
+  selectedCategory.value = 'All'
+  sortBy.value = 'Terbaru'
+}
 
 onMounted(async () => {
   if (projectStore.projects.length === 0) {
@@ -54,28 +59,41 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div
-    class="min-h-screen bg-dark-950 text-slate-200 selection:bg-primary/30 selection:text-white flex flex-col justify-between"
-  >
+  <div class="swiss-surface min-h-screen flex flex-col justify-between overflow-x-clip">
     <NavbarComponent />
 
-    <!-- Breadcrumb Location tracker -->
-
-    <!-- Hero Introduction -->
-    <Hero />
-
-    <!-- Core Gallery Content workspace -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-24">
-      <FilterBar
-        v-model:search="search"
-        v-model:category="selectedCategory"
-        v-model:sortBy="sortBy"
-        :categories="categories"
-        :sortOptions="sortOptions"
-        class="mb-12"
+    <main class="flex-grow pt-[70px] sm:pt-[78px]">
+      <Hero
+        :total-projects="projectStore.projects.length"
+        :total-categories="Math.max(0, categories.length - 1)"
+        :open-collab-count="openCollabCount"
       />
 
-      <ProjectGrid :projects="filteredProjects" :isLoading="projectStore.isLoading" />
+      <!-- Architectural Filter Toolbar Band -->
+      <section class="bg-swiss-paper border-b border-swiss-ink/20 py-6">
+        <div class="swiss-container">
+          <FilterBar
+            v-model:search="search"
+            v-model:category="selectedCategory"
+            v-model:sortBy="sortBy"
+            :categories="categories"
+            :sortOptions="sortOptions"
+            :result-count="filteredProjects.length"
+          />
+        </div>
+      </section>
+
+      <!-- Project Archive Grid -->
+      <section class="bg-swiss-ground py-12 sm:py-16 lg:py-20">
+        <div class="swiss-container">
+          <ProjectGrid
+            :projects="filteredProjects"
+            :isLoading="projectStore.isLoading"
+            :hasActiveFilter="Boolean(search || selectedCategory !== 'All')"
+            @reset="resetFilters"
+          />
+        </div>
+      </section>
     </main>
 
     <FooterComponent />

@@ -1,309 +1,360 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
-import {
-  Layers,
-  ArrowRight,
-  Star,
-  Users,
-  Eye,
-  ExternalLink,
-  Github,
-  Globe,
-  Smartphone,
-  Gamepad2,
-  Cpu,
-  Layout,
-  BookOpen
-} from 'lucide-vue-next'
+import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-vue-next'
 import { useProjectStore } from '@/modules/karya/stores/useProjectStore.js'
 
 const router = useRouter()
 const projectStore = useProjectStore()
 
-// Fallback curated showcase if API is offline
 const fallbackProjects = [
   {
     id: 1,
     slug: 'smartone-learning-portal',
     title: 'SmartOne Learning Portal',
-    description: 'Platform manajemen pembelajaran daring terintegrasi untuk siswa RPL dengan fitur live coding playground, submission tugas otomatis, dan tracking kompetensi siswa.',
+    description:
+      'Portal pembelajaran terpadu untuk siswa RPL dengan modul kelas, repositori materi, submission tugas, dan pelacakan kompetensi.',
     category: 'Web App',
     image: null,
-    bg_gradient: 'from-red-600 via-rose-700 to-zinc-900',
     tech: ['Vue.js 3', 'Tailwind CSS', 'Node.js', 'PostgreSQL', 'Pinia'],
     author: 'Tim RPL Antartika',
-    stars: 48,
     collab_open: true,
     featured: true,
-    icon: 'globe'
+    discipline: 'web',
   },
   {
     id: 2,
     slug: 'iot-smart-presensi-rfid',
     title: 'Smart Presensi RFID & IoT',
-    description: 'Sistem absensi cerdas berbasis ESP32 dan RFID reader terintegrasi dengan bot Telegram dan dashboard real-time wali murid.',
+    description:
+      'Sistem absensi berbasis ESP32 dan pembaca kartu RFID yang terintegrasi dengan bot Telegram serta dashboard pemantauan real-time.',
     category: 'IoT',
     image: null,
-    bg_gradient: 'from-amber-600 via-orange-700 to-zinc-900',
     tech: ['ESP32', 'C++', 'MQTT', 'Express.js'],
     author: 'Ahmad & Tim IoT',
-    stars: 35,
     collab_open: true,
     featured: false,
-    icon: 'cpu'
+    discipline: 'iot',
   },
   {
     id: 3,
     slug: 'antartika-mobile-guide',
     title: 'Antartika Mobile Student App',
-    description: 'Aplikasi mobile penunjang informasi akademik, jadwal mata pelajaran, dan direktori karya siswa SMKS Antartika 1.',
+    description:
+      'Aplikasi mobile untuk informasi akademik, jadwal mata pelajaran, dan direktori karya siswa SMKS Antartika 1 Sidoarjo.',
     category: 'Mobile',
     image: null,
-    bg_gradient: 'from-blue-600 via-indigo-700 to-zinc-900',
     tech: ['Flutter', 'Dart', 'REST API', 'Firebase'],
     author: 'Fajar Kurniawan',
-    stars: 29,
     collab_open: false,
     featured: false,
-    icon: 'smartphone'
-  }
+    discipline: 'mobile',
+  },
 ]
 
-const displayProjects = computed(() => {
+const disciplineOrder = [
+  { id: 'web', label: 'Web App' },
+  { id: 'mobile', label: 'Mobile' },
+  { id: 'iot', label: 'IoT' },
+]
+
+const activeFilter = ref('all')
+
+const normalizeDiscipline = (project) => {
+  if (project.discipline) return project.discipline
+  const cat = String(project.category || '').toLowerCase()
+  if (cat.includes('iot') || cat.includes('hardware') || cat.includes('system')) return 'iot'
+  if (cat.includes('mobile') || cat.includes('android') || cat.includes('flutter')) return 'mobile'
+  return 'web'
+}
+
+const sourceProjects = computed(() => {
   if (projectStore.projects && projectStore.projects.length > 0) {
-    return projectStore.projects
+    return projectStore.projects.slice(0, 6)
   }
   return fallbackProjects
 })
 
-const featuredProject = computed(() => {
-  return displayProjects.value.find(p => p.featured) || displayProjects.value[0] || fallbackProjects[0]
+const availableTabs = computed(() => {
+  const counts = { all: sourceProjects.value.length, web: 0, mobile: 0, iot: 0 }
+  for (const proj of sourceProjects.value) {
+    const key = normalizeDiscipline(proj)
+    counts[key] = (counts[key] || 0) + 1
+  }
+  const tabs = [{ id: 'all', label: 'Semua', count: counts.all }]
+  for (const item of disciplineOrder) {
+    if (counts[item.id] > 0) {
+      tabs.push({ id: item.id, label: item.label, count: counts[item.id] })
+    }
+  }
+  return tabs
 })
 
-const secondaryProjects = computed(() => {
-  const feat = featuredProject.value
-  return displayProjects.value.filter(p => p.id !== feat?.id && p.slug !== feat?.slug).slice(0, 2)
+const filteredProjects = computed(() => {
+  if (activeFilter.value === 'all') {
+    return sourceProjects.value.slice(0, 4)
+  }
+  return sourceProjects.value
+    .filter((p) => normalizeDiscipline(p) === activeFilter.value)
+    .slice(0, 4)
 })
 
-const iconMap = {
-  globe: Globe,
-  smartphone: Smartphone,
-  'gamepad-2': Gamepad2,
-  cpu: Cpu,
-  layout: Layout,
-  'book-open': BookOpen
-}
+const projectKey = (project) => String(project?.slug || project?.id || '')
+const expandedKey = ref(projectKey(fallbackProjects[0]))
 
-const getIcon = (iconName) => iconMap[iconName] || Globe
+watch(
+  filteredProjects,
+  (list) => {
+    if (list.length > 0 && !list.some((p) => projectKey(p) === expandedKey.value)) {
+      expandedKey.value = projectKey(list[0])
+    }
+  },
+  { immediate: true }
+)
 
-const getCategoryColor = (category) => {
-  if (category === 'IoT') return 'text-amber-400 bg-amber-500/10 border-amber-500/20'
-  if (category === 'Mobile') return 'text-blue-400 bg-blue-500/10 border-blue-500/20'
-  if (category === 'Game') return 'text-purple-400 bg-purple-500/10 border-purple-500/20'
-  return 'text-primary bg-primary/10 border-primary/20'
+watch(availableTabs, (tabs) => {
+  if (!tabs.some((t) => t.id === activeFilter.value)) {
+    activeFilter.value = 'all'
+  }
+})
+
+const toggleRow = (project) => {
+  const key = projectKey(project)
+  expandedKey.value = expandedKey.value === key ? '' : key
 }
 
 const navigateToDetail = (project) => {
-  if (project) {
-    sessionStorage.setItem('currentProject', JSON.stringify(project))
-    router.push(`/project/${project.slug || project.id}`)
-  }
+  if (!project) return
+  sessionStorage.setItem('currentProject', JSON.stringify(project))
+  router.push(`/project/${project.slug || project.id}`)
 }
+
+const formatIndex = (idx) => String(idx + 1).padStart(2, '0')
 
 onMounted(async () => {
   if (projectStore.projects.length === 0) {
     try {
       await projectStore.fetchProjects()
-    } catch (e) {
-      // Handled via fallback
+    } catch {
+      // Fallback curated list already active
     }
   }
 })
 </script>
 
 <template>
-  <section id="karya-preview" class="py-24 sm:py-32 relative bg-[#0B0B0D] border-t border-white/[0.06]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-      
-      <!-- Section Header with Direct Action Link -->
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14" data-aos="fade-up">
+  <section id="karya-preview" class="bg-swiss-paper border-b border-swiss-ink py-16 sm:py-20 lg:py-24 scroll-mt-20">
+    <div class="swiss-container">
+      <!-- Section Header + Live Discipline Filter -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b-2 border-swiss-ink">
         <div class="max-w-2xl">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#18181B] border border-white/[0.08] text-xs font-semibold text-primary uppercase tracking-wider mb-4">
-            <Layers class="w-3.5 h-3.5" />
-            Galeri Portofolio
-          </div>
-          <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-tight mb-4">
-            Karya Unggulan <span class="bg-gradient-to-r from-primary to-accent-orange bg-clip-text text-transparent">Siswa RPL</span>
+          <h2 class="font-display font-extrabold text-[clamp(1.85rem,3.2vw,2.65rem)] tracking-[-0.03em] leading-[1.05] text-swiss-ink text-balance">
+            Indeks Rilis Karya Siswa
           </h2>
-          <p class="text-base text-slate-400 leading-relaxed font-normal">
-            Hasil eksplorasi, riset teknologi, dan inovasi nyata yang dibangun oleh siswa SMKS Antartika 1 Sidoarjo untuk memecahkan persoalan dunia nyata.
+          <p class="mt-3 text-[15px] sm:text-[15.5px] leading-[1.6] text-swiss-body max-w-[54ch]">
+            Dokumentasi proyek digital yang dibangun siswa jurusan Rekayasa Perangkat Lunak SMKS Antartika 1 Sidoarjo.
           </p>
         </div>
 
-        <RouterLink
-          to="/karya"
-          class="m3-btn-secondary shrink-0 self-start md:self-auto group"
-        >
-          <span>Lihat Semua Karya</span>
-          <ArrowRight class="w-4 h-4 transition-transform group-hover:translate-x-1" />
-        </RouterLink>
-      </div>
-
-      <!-- Bento / Editorial Showcase Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-        
-        <!-- Main Featured Project (Prominent Left/Top Card - 7 Cols) -->
-        <div
-          v-if="featuredProject"
-          data-aos="fade-up"
-          data-aos-delay="100"
-          @click="navigateToDetail(featuredProject)"
-          class="lg:col-span-7 group bg-[#111113] border border-white/[0.08] hover:border-white/[0.18] rounded-3xl overflow-hidden shadow-xl transition-all duration-300 cursor-pointer flex flex-col justify-between"
-        >
-          <!-- Project Visual Banner -->
-          <div :class="`relative h-64 sm:h-80 w-full bg-gradient-to-br ${featuredProject.bg_gradient || 'from-red-600 to-zinc-900'} overflow-hidden flex items-center justify-center`">
-            <img
-              v-if="featuredProject.image"
-              :src="featuredProject.image"
-              :alt="featuredProject.title"
-              class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-              loading="lazy"
-            />
-            <template v-else>
-              <div class="absolute inset-0 opacity-15 dev-grid"></div>
-              <component
-                :is="getIcon(featuredProject.icon)"
-                class="w-24 h-24 text-white/40 transition-transform duration-500 group-hover:scale-110"
-              />
-            </template>
-
-            <!-- Floating Badges on Banner -->
-            <div class="absolute top-4 left-4 flex items-center gap-2">
-              <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#0B0B0D]/80 backdrop-blur-md border border-white/10 text-white shadow-lg">
-                ★ Pilihan Utama
-              </span>
-              <span :class="`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border backdrop-blur-md shadow-lg ${getCategoryColor(featuredProject.category)}`">
-                {{ featuredProject.category }}
-              </span>
-            </div>
-
-            <div v-if="featuredProject.collab_open" class="absolute top-4 right-4">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 backdrop-blur-md border border-emerald-500/30 text-emerald-400 shadow-lg">
-                <Users class="w-3.5 h-3.5" />
-                Open Collab
-              </span>
-            </div>
-
-            <!-- Hover Preview Overlay -->
-            <div class="absolute inset-0 bg-[#0B0B0D]/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 backdrop-blur-sm flex items-center justify-center">
-              <span class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#0B0B0D] font-bold text-sm shadow-2xl transition-transform duration-200 group-hover:scale-105">
-                <Eye class="w-4 h-4" />
-                Explore Project
-              </span>
-            </div>
-          </div>
-
-          <!-- Featured Project Details -->
-          <div class="p-6 sm:p-8 flex flex-col flex-1 justify-between">
-            <div>
-              <div class="flex items-center justify-between gap-4 mb-3">
-                <h3 class="text-2xl sm:text-3xl font-extrabold text-white group-hover:text-primary transition-colors">
-                  {{ featuredProject.title }}
-                </h3>
-                <div class="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-bold shrink-0">
-                  <Star class="w-3.5 h-3.5 fill-current" />
-                  <span>{{ featuredProject.stars || 0 }}</span>
-                </div>
-              </div>
-
-              <p class="text-sm sm:text-base text-slate-400 mb-6 leading-relaxed line-clamp-3">
-                {{ featuredProject.description }}
-              </p>
-
-              <!-- Tech Stack Tags -->
-              <div class="flex flex-wrap gap-2 mb-6">
-                <span
-                  v-for="tech in featuredProject.tech?.slice(0, 5)"
-                  :key="tech"
-                  class="text-xs font-mono px-3 py-1 rounded-lg bg-[#18181B] border border-white/[0.08] text-slate-300"
-                >
-                  {{ tech }}
-                </span>
-                <span v-if="featuredProject.tech?.length > 5" class="text-xs font-mono text-slate-500 self-center">
-                  +{{ featuredProject.tech.length - 5 }}
-                </span>
-              </div>
-            </div>
-
-            <!-- Footer Bar -->
-            <div class="pt-6 border-t border-white/[0.08] flex items-center justify-between text-xs text-slate-400">
-              <div class="flex items-center gap-2 font-medium">
-                <div class="w-6 h-6 rounded-full bg-gradient-to-tr from-primary to-accent-orange flex items-center justify-center text-white font-bold text-[10px]">
-                  {{ featuredProject.author?.charAt(0) || 'R' }}
-                </div>
-                <span>{{ featuredProject.author }}</span>
-              </div>
-              
-              <span class="text-primary font-semibold flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                Lihat Detail Project &rarr;
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Secondary Projects Column (5 Cols, 2 Stacked Cards) -->
-        <div class="lg:col-span-5 flex flex-col gap-6" data-aos="fade-up" data-aos-delay="200">
+        <div class="flex flex-wrap items-center gap-3">
           <div
-            v-for="proj in secondaryProjects"
-            :key="proj.id"
-            @click="navigateToDetail(proj)"
-            class="group bg-[#111113] border border-white/[0.08] hover:border-white/[0.18] rounded-3xl p-6 sm:p-7 shadow-lg transition-all duration-300 cursor-pointer flex flex-col justify-between flex-1"
+            v-if="availableTabs.length > 2"
+            role="tablist"
+            aria-label="Filter disiplin proyek"
+            class="flex flex-wrap items-center gap-1.5"
           >
-            <div>
-              <!-- Top Row: Category & Stars -->
-              <div class="flex items-center justify-between gap-2 mb-3">
-                <span :class="`px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider border ${getCategoryColor(proj.category)}`">
-                  {{ proj.category }}
-                </span>
-                <div class="flex items-center gap-1 text-amber-400 text-xs font-bold">
-                  <Star class="w-3.5 h-3.5 fill-current" />
-                  <span>{{ proj.stars || 0 }}</span>
-                </div>
-              </div>
-
-              <!-- Title & Description -->
-              <h4 class="text-xl font-bold text-white mb-2 group-hover:text-primary transition-colors line-clamp-1">
-                {{ proj.title }}
-              </h4>
-              <p class="text-xs sm:text-sm text-slate-400 mb-5 leading-relaxed line-clamp-2">
-                {{ proj.description }}
-              </p>
-
-              <!-- Tech Tags -->
-              <div class="flex flex-wrap gap-1.5 mb-6">
-                <span
-                  v-for="tech in proj.tech?.slice(0, 3)"
-                  :key="tech"
-                  class="text-[11px] font-mono px-2.5 py-0.5 rounded-md bg-[#18181B] border border-white/[0.06] text-slate-300"
-                >
-                  {{ tech }}
-                </span>
-              </div>
-            </div>
-
-            <!-- Footer Author & Action -->
-            <div class="pt-4 border-t border-white/[0.06] flex items-center justify-between text-xs text-slate-400">
-              <span class="font-medium truncate max-w-[140px]">{{ proj.author }}</span>
-              <span class="text-slate-300 font-semibold group-hover:text-primary flex items-center gap-1 transition-colors">
-                Detail &rarr;
+            <button
+              v-for="tab in availableTabs"
+              :key="tab.id"
+              type="button"
+              role="tab"
+              :aria-selected="activeFilter === tab.id"
+              @click="activeFilter = tab.id"
+              class="relative min-h-[38px] px-3.5 font-mono text-xs font-semibold uppercase tracking-[0.04em] rounded-[2px] border transition-colors cursor-pointer inline-flex items-center gap-2"
+              :class="[
+                activeFilter === tab.id
+                  ? 'bg-swiss-ink text-white border-swiss-ink'
+                  : 'bg-swiss-ground text-swiss-body border-swiss-hairline hover:border-swiss-ink hover:text-swiss-ink'
+              ]"
+            >
+              <span>{{ tab.label }}</span>
+              <span
+                class="tabular-nums text-[10.5px]"
+                :class="activeFilter === tab.id ? 'text-swiss-dark-crimson' : 'text-swiss-muted'"
+              >
+                {{ String(tab.count).padStart(2, '0') }}
               </span>
-            </div>
+              <span
+                v-if="activeFilter === tab.id"
+                class="absolute inset-x-0 bottom-0 h-[2px] bg-swiss-crimson"
+                aria-hidden="true"
+              ></span>
+            </button>
           </div>
-        </div>
+          <span
+            v-else
+            class="font-mono text-xs font-semibold uppercase tracking-[0.06em] text-swiss-muted tabular-nums"
+          >
+            {{ String(filteredProjects.length).padStart(2, '0') }} Rilis Terpublikasi
+          </span>
 
+          <RouterLink to="/karya" class="swiss-btn-outline !min-h-[38px] !px-4 !text-xs">
+            <span>Semua Karya</span>
+            <ArrowRight class="w-3.5 h-3.5" />
+          </RouterLink>
+        </div>
       </div>
 
+      <!-- Loading State -->
+      <div v-if="projectStore.isLoading && projectStore.projects.length === 0" class="divide-y divide-swiss-hairline py-2">
+        <div v-for="n in 2" :key="n" class="py-5 flex items-center gap-4">
+          <div class="w-8 h-4 bg-swiss-hairline"></div>
+          <div class="w-56 h-5 bg-swiss-hairline"></div>
+        </div>
+      </div>
+
+      <!-- Live Release Ledger -->
+      <div v-else class="divide-y divide-swiss-ink/20 border-b border-swiss-ink/20">
+        <article
+          v-for="(project, idx) in filteredProjects"
+          :key="projectKey(project)"
+          class="relative transition-colors"
+        >
+          <span
+            class="absolute inset-x-0 top-0 h-[2px] bg-swiss-crimson transition-transform duration-200 origin-left pointer-events-none"
+            :class="expandedKey === projectKey(project) ? 'scale-x-100' : 'scale-x-0'"
+            aria-hidden="true"
+          ></span>
+
+          <button
+            type="button"
+            @click="toggleRow(project)"
+            :aria-expanded="expandedKey === projectKey(project)"
+            class="w-full text-left py-4 sm:py-[18px] px-1 flex items-center justify-between gap-4 group hover:bg-swiss-paper-hover/70 transition-colors cursor-pointer"
+          >
+            <div class="flex flex-col md:flex-row md:items-baseline gap-1 md:gap-2.5 min-w-0 flex-1">
+              <div class="flex items-baseline gap-2.5 min-w-0">
+                <span class="font-mono text-sm sm:text-[15px] font-bold text-swiss-crimson tabular-nums shrink-0">
+                  {{ formatIndex(idx) }} /
+                </span>
+                <span class="font-display font-bold text-[16px] sm:text-[18px] tracking-[-0.015em] text-swiss-ink group-hover:text-swiss-crimson transition-colors truncate">
+                  {{ project.title }}
+                </span>
+              </div>
+
+              <div class="hidden md:flex items-baseline gap-2.5 min-w-0 text-sm text-swiss-muted truncate">
+                <span aria-hidden="true">—</span>
+                <span class="font-mono text-[13px] text-swiss-body truncate">
+                  {{ (project.tech || []).slice(0, 4).join(' · ') }}
+                </span>
+                <span aria-hidden="true">—</span>
+                <span class="text-[14px] text-swiss-body shrink-0">
+                  {{ project.author || 'Tim RPL Antartika' }}
+                </span>
+              </div>
+
+              <div class="md:hidden pl-9 font-mono text-xs text-swiss-muted truncate">
+                {{ project.category }} · {{ (project.tech || []).slice(0, 3).join(' · ') }}
+              </div>
+            </div>
+
+            <ChevronDown
+              class="w-5 h-5 shrink-0 transition-transform duration-200"
+              :class="expandedKey === projectKey(project) ? 'rotate-180 text-swiss-crimson' : 'text-swiss-ink'"
+            />
+          </button>
+
+          <div class="release-drawer" :data-open="expandedKey === projectKey(project)">
+            <div class="release-drawer-inner">
+              <div class="pt-1 pb-6 pl-1 sm:pl-10 pr-1 sm:pr-4 grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                <div class="md:col-span-5 lg:col-span-4">
+                  <div
+                    @click="navigateToDetail(project)"
+                    role="button"
+                    tabindex="0"
+                    @keydown.enter="navigateToDetail(project)"
+                    class="border border-swiss-ink/30 bg-swiss-ground aspect-[16/10] w-full overflow-hidden relative cursor-pointer group/plate"
+                  >
+                    <img
+                      v-if="project.image"
+                      :src="project.image"
+                      :alt="project.title"
+                      class="w-full h-full object-cover object-top transition-transform duration-300 group-hover/plate:scale-[1.02]"
+                      loading="lazy"
+                    />
+                    <div
+                      v-else
+                      class="w-full h-full bg-swiss-ink text-white p-4 flex flex-col justify-between select-none"
+                    >
+                      <span class="font-mono text-[10px] font-bold uppercase text-swiss-dark-crimson">
+                        {{ project.category }}
+                      </span>
+                      <div>
+                        <div class="font-display font-bold text-base leading-snug">{{ project.title }}</div>
+                        <div class="font-mono text-[10px] text-swiss-dark-muted mt-1">
+                          {{ (project.tech || []).slice(0, 3).join(' · ') }}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="md:col-span-7 lg:col-span-8 flex flex-col justify-between gap-3.5">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs">
+                      <span
+                        v-if="project.collab_open"
+                        class="inline-flex items-center gap-1.5 font-bold uppercase tracking-[0.04em] text-swiss-teal"
+                      >
+                        <span class="w-2 h-2 rounded-full bg-swiss-teal"></span>
+                        OPEN COLLAB
+                      </span>
+                      <span
+                        v-else
+                        class="inline-flex items-center gap-1.5 font-bold uppercase tracking-[0.04em] text-swiss-ink"
+                      >
+                        <span class="w-2 h-2 rounded-full bg-swiss-ink"></span>
+                        RILIS AKTIF
+                      </span>
+                      <span class="text-swiss-muted">·</span>
+                      <span class="text-swiss-body font-sans font-medium">{{ project.author || 'Tim RPL Antartika' }}</span>
+                      <span class="text-swiss-muted">·</span>
+                      <span class="text-swiss-muted uppercase">{{ project.category }}</span>
+                    </div>
+
+                    <p class="mt-3 text-[14.5px] sm:text-[15px] leading-[1.62] text-swiss-body max-w-[58ch] line-clamp-3">
+                      {{ project.description }}
+                    </p>
+
+                    <p v-if="project.tech && project.tech.length" class="mt-2.5 md:hidden font-mono text-[11.5px] text-swiss-muted">
+                      {{ project.tech.join(' · ') }}
+                    </p>
+                  </div>
+
+                  <div class="pt-1 flex flex-wrap items-center gap-6">
+                    <button
+                      type="button"
+                      @click="navigateToDetail(project)"
+                      class="inline-flex items-center gap-1.5 text-sm font-bold text-swiss-ink hover:text-swiss-crimson transition-colors cursor-pointer"
+                    >
+                      <span>Buka Detail Proyek</span>
+                      <ArrowRight class="w-4 h-4" />
+                    </button>
+
+                    <RouterLink
+                      to="/karya"
+                      class="inline-flex items-center gap-1 text-sm font-medium text-swiss-muted hover:text-swiss-ink underline decoration-swiss-hairline hover:decoration-swiss-ink transition-colors"
+                    >
+                      <span>Lihat Semua Karya</span>
+                      <ArrowUpRight class="w-3.5 h-3.5" />
+                    </RouterLink>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
     </div>
   </section>
 </template>

@@ -2,12 +2,25 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-import { Eye, EyeOff, Lock, User, AlertCircle, Loader2, ShieldAlert } from 'lucide-vue-next'
+import { useBugReport } from '@/composables/useBugReport'
 import { useSeoMeta } from '@/composables/useSeoMeta'
+import {
+  Eye,
+  EyeOff,
+  Lock,
+  User,
+  AlertCircle,
+  Loader2,
+  ShieldAlert,
+  ArrowLeft,
+  ArrowUpRight,
+  X
+} from 'lucide-vue-next'
 
 const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
+const { FORM_URL } = useBugReport()
 
 const username = ref('')
 const password = ref('')
@@ -35,15 +48,18 @@ onMounted(() => {
 
 const handleLogin = async () => {
   if (!isFormValid.value) return
-  
+
   error.value = ''
   sessionExpiredMsg.value = ''
   isLoading.value = true
-  
+
   try {
     const result = await authStore.login(username.value, password.value)
     if (result.success) {
-      router.push('/dashboard')
+      const redirect = typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/dashboard')
+        ? route.query.redirect
+        : '/dashboard'
+      router.push(redirect)
     } else {
       error.value = result.message || 'Login gagal. Periksa kembali username dan password.'
     }
@@ -66,141 +82,180 @@ useSeoMeta({
 </script>
 
 <template>
-  <div class="min-h-dvh bg-dark-950 flex items-center justify-center px-4 relative overflow-hidden">
-    <!-- Background Effects -->
-    <div class="absolute inset-0">
-      <div class="cyber-grid absolute inset-0 opacity-20"></div>
-      <div class="absolute top-0 right-0 w-[400px] h-[400px] bg-primary/20 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/2"></div>
-      <div class="absolute bottom-0 left-0 w-[400px] h-[400px] bg-accent-gold/10 rounded-full blur-[120px] translate-y-1/2 -translate-x-1/2"></div>
-    </div>
-    
-    <div class="relative z-10 w-full max-w-md">
-      <!-- Logo -->
-      <div class="text-center mb-8">
-        <a href="/" class="inline-block">
-          <img 
-            src="/assets/images/dark-removebg-preview.png" 
-            alt="SmartOneDev Logo" 
-            class="w-24 mx-auto mb-4"
+  <div class="swiss-surface min-h-dvh bg-swiss-paper flex flex-col">
+    <!-- Top Utility Header -->
+    <header class="bg-swiss-ground border-b border-swiss-ink/20">
+      <div class="swiss-container h-[68px] flex items-center justify-between gap-4">
+        <router-link to="/" class="inline-flex items-center gap-3 group min-w-0">
+          <img
+            src="/assets/images/smartone-mark.png"
+            alt="SmartOneDev"
+            class="w-8 h-8 object-contain shrink-0"
           />
-        </a>
-        <h1 class="text-2xl font-bold text-white">Admin Login</h1>
-        <p class="text-slate-400 mt-2">Masuk ke dashboard pengelolaan konten</p>
-      </div>
-      
-      <!-- Login Card -->
-      <div class="bg-dark-900/80 backdrop-blur-xl border border-dark-700 rounded-2xl p-8 shadow-2xl">
-        <!-- Session Expired Alert -->
-        <Transition name="toast">
-          <div 
-            v-if="sessionExpiredMsg"
-            class="mb-6 p-4 bg-amber-500/10 border border-amber-500/30 rounded-lg flex items-center gap-3 text-amber-400"
-          >
-            <ShieldAlert class="w-5 h-5 flex-shrink-0" />
-            <span class="text-sm font-medium">{{ sessionExpiredMsg }}</span>
-            <button @click="sessionExpiredMsg = ''" class="ml-auto hover:text-amber-300 transition-colors">
-              <span class="text-lg leading-none">&times;</span>
-            </button>
+          <div class="leading-tight min-w-0">
+            <span class="block font-display text-[15px] font-extrabold tracking-[-0.02em] text-swiss-ink">
+              SmartOneDev
+            </span>
+            <span class="block font-mono text-[11px] uppercase tracking-[0.1em] text-swiss-muted truncate">
+              RPL — SMKS Antartika 1 Sidoarjo
+            </span>
           </div>
-        </Transition>
+        </router-link>
 
-        <!-- Error Alert -->
-        <div 
-          v-if="error"
-          class="mb-6 p-4 bg-red-500/10 border border-red-500/30 rounded-lg flex items-center gap-3 text-red-400"
+        <router-link
+          to="/"
+          class="inline-flex items-center gap-1.5 text-sm font-semibold text-swiss-body hover:text-swiss-ink transition-colors shrink-0"
         >
-          <AlertCircle class="w-5 h-5 flex-shrink-0" />
-          <span class="text-sm">{{ error }}</span>
-        </div>
-        
-        <form @submit.prevent="handleLogin" class="space-y-6">
-          <!-- Username Field -->
-          <div>
-            <label for="username" class="block text-sm font-medium text-slate-300 mb-2">
-              Username
-            </label>
-            <div class="relative">
-              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <User class="w-5 h-5 text-slate-500" />
-              </div>
-              <input
-                id="username"
-                v-model="username"
-                type="text"
-                placeholder="Masukkan username"
-                class="w-full pl-10 pr-4 py-3 bg-dark-800 border border-dark-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
-                :disabled="isLoading"
-                autocomplete="off"
-              />
-            </div>
+          <ArrowLeft class="w-4 h-4" />
+          <span>Beranda</span>
+        </router-link>
+      </div>
+    </header>
+
+    <!-- Main Centered Auth Panel -->
+    <main class="flex-1 flex items-center justify-center px-4 py-10 sm:py-16">
+      <div class="w-full max-w-[440px]">
+        <!-- Auth Card -->
+        <div class="bg-swiss-ground border border-swiss-ink/20 border-t-[3px] border-t-swiss-ink p-6 sm:p-9">
+          <div class="mb-7 pb-6 border-b border-swiss-ink/15">
+            <h1 class="font-display text-[1.75rem] font-extrabold tracking-[-0.03em] leading-[1.1] text-swiss-ink">
+              Login Admin
+            </h1>
+            <p class="mt-2 text-sm text-swiss-body leading-relaxed text-pretty">
+              Masuk untuk mengelola galeri karya siswa dan kategori SmartOneDev.
+            </p>
           </div>
-          
-          <!-- Password Field -->
-          <div>
-            <label for="password" class="block text-sm font-medium text-slate-300 mb-2">
-              Password
-            </label>
-            <div class="relative">
-              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <Lock class="w-5 h-5 text-slate-500" />
-              </div>
-              <input
-                id="password"
-                v-model="password"
-                :type="showPassword ? 'text' : 'password'"
-                placeholder="Masukkan password"
-                class="w-full pl-10 pr-12 py-3 bg-dark-800 border border-dark-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
-                :disabled="isLoading"
-              />
+
+          <!-- Session Expired Alert -->
+          <Transition name="fade-alert">
+            <div
+              v-if="sessionExpiredMsg"
+              role="status"
+              class="mb-6 p-3.5 bg-amber-50 border border-amber-300 border-l-[3px] border-l-amber-600 flex items-start gap-3 text-amber-950"
+            >
+              <ShieldAlert class="w-4 h-4 shrink-0 mt-0.5 text-amber-700" />
+              <span class="text-sm font-medium leading-snug flex-1">{{ sessionExpiredMsg }}</span>
               <button
                 type="button"
-                @click="togglePassword"
-                class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-300 transition-colors"
+                @click="sessionExpiredMsg = ''"
+                aria-label="Tutup pesan"
+                class="p-0.5 text-amber-700 hover:text-amber-950 transition-colors"
               >
-                <Eye v-if="!showPassword" class="w-5 h-5" />
-                <EyeOff v-else class="w-5 h-5" />
+                <X class="w-4 h-4" />
               </button>
             </div>
+          </Transition>
+
+          <!-- Error Alert -->
+          <div
+            v-if="error"
+            role="alert"
+            class="mb-6 p-3.5 bg-swiss-crimson-tint border border-swiss-crimson/30 border-l-[3px] border-l-swiss-crimson flex items-start gap-3 text-swiss-crimson-dark"
+          >
+            <AlertCircle class="w-4 h-4 shrink-0 mt-0.5 text-swiss-crimson" />
+            <span class="text-sm font-medium leading-snug">{{ error }}</span>
           </div>
-          
-          <!-- Submit Button -->
-          <button
-            type="submit"
-            :disabled="!isFormValid || isLoading"
-            class="w-full py-3 px-4 bg-gradient-to-r from-primary to-primary-glow text-white font-bold rounded-lg transition-all shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 flex items-center justify-center gap-2"
+
+          <form @submit.prevent="handleLogin" class="space-y-5">
+            <!-- Username Field -->
+            <div>
+              <label for="username" class="block text-sm font-semibold text-swiss-ink mb-2">
+                Username
+              </label>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-swiss-muted">
+                  <User class="w-4 h-4" />
+                </div>
+                <input
+                  id="username"
+                  v-model="username"
+                  type="text"
+                  placeholder="Masukkan username"
+                  class="w-full min-h-[44px] pl-10 pr-4 py-2.5 bg-swiss-ground border border-swiss-ink/30 rounded-[2px] text-sm text-swiss-ink placeholder:text-swiss-muted focus:outline-none focus:border-swiss-ink focus:ring-1 focus:ring-swiss-ink transition-colors disabled:bg-swiss-paper disabled:text-swiss-muted"
+                  :disabled="isLoading"
+                  autocomplete="username"
+                />
+              </div>
+            </div>
+
+            <!-- Password Field -->
+            <div>
+              <label for="password" class="block text-sm font-semibold text-swiss-ink mb-2">
+                Password
+              </label>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-swiss-muted">
+                  <Lock class="w-4 h-4" />
+                </div>
+                <input
+                  id="password"
+                  v-model="password"
+                  :type="showPassword ? 'text' : 'password'"
+                  placeholder="Masukkan password"
+                  class="w-full min-h-[44px] pl-10 pr-12 py-2.5 bg-swiss-ground border border-swiss-ink/30 rounded-[2px] text-sm text-swiss-ink placeholder:text-swiss-muted focus:outline-none focus:border-swiss-ink focus:ring-1 focus:ring-swiss-ink transition-colors disabled:bg-swiss-paper disabled:text-swiss-muted"
+                  :disabled="isLoading"
+                  autocomplete="current-password"
+                />
+                <button
+                  type="button"
+                  @click="togglePassword"
+                  :aria-label="showPassword ? 'Sembunyikan password' : 'Tampilkan password'"
+                  class="absolute inset-y-0 right-0 px-3 flex items-center text-swiss-muted hover:text-swiss-ink transition-colors"
+                >
+                  <Eye v-if="!showPassword" class="w-4 h-4" />
+                  <EyeOff v-else class="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button
+              type="submit"
+              :disabled="!isFormValid || isLoading"
+              class="swiss-btn-primary w-full mt-2 disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-swiss-crimson disabled:hover:border-swiss-crimson"
+            >
+              <Loader2 v-if="isLoading" class="w-4 h-4 animate-spin" />
+              <span>{{ isLoading ? 'Memproses...' : 'Masuk ke Dashboard' }}</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Secondary Utility Footer -->
+        <div class="mt-4 flex items-center justify-between gap-4 px-1 text-xs text-swiss-muted">
+          <span class="font-mono uppercase tracking-[0.08em]">Akses Pengurus RPL</span>
+          <a
+            :href="FORM_URL"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 font-medium text-swiss-body hover:text-swiss-crimson transition-colors"
           >
-            <Loader2 v-if="isLoading" class="w-5 h-5 animate-spin" />
-            <span v-if="isLoading">Memproses...</span>
-            <span v-else>Masuk</span>
-          </button>
-        </form>
-        
-        <!-- Back to Home -->
-        <div class="mt-6 text-center">
-          <a 
-            href="/" 
-            class="text-slate-400 hover:text-primary text-sm transition-colors"
-          >
-            ← Kembali ke Beranda
+            <span>Laporkan Masalah</span>
+            <ArrowUpRight class="w-3.5 h-3.5" />
           </a>
         </div>
       </div>
-    </div>
+    </main>
   </div>
 </template>
 
 <style scoped>
-/* Override browser autofill styling */
+/* Override browser autofill styling for crisp light inputs */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
 input:-webkit-autofill:active {
-  -webkit-box-shadow: 0 0 0 30px rgb(31 41 55) inset !important;
-  -webkit-text-fill-color: white !important;
-  border-color: rgb(55 65 81) !important;
-  caret-color: white;
+  -webkit-box-shadow: 0 0 0 30px #ffffff inset !important;
+  -webkit-text-fill-color: #0e1116 !important;
+  caret-color: #0e1116;
+}
+
+.fade-alert-enter-active,
+.fade-alert-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.fade-alert-enter-from,
+.fade-alert-leave-to {
+  opacity: 0;
 }
 </style>
-
-
-

@@ -1,277 +1,407 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import {
   ArrowRight,
-  BookOpen,
-  Github,
-  Terminal,
-  Code2,
-  GitBranch,
-  CheckCircle2,
-  Sparkles,
-  Layers,
-  Cpu,
+  ArrowUpRight,
+  Copy,
+  Check,
+  Globe,
   Smartphone,
-  Globe
+  Cpu,
+  GitBranch
 } from 'lucide-vue-next'
+import { useProjectStore } from '@/modules/karya/stores/useProjectStore.js'
+import guidebooksData from '@/modules/learn/data/guidebooks.js'
 
-const activeTab = ref('ecosystem')
+const projectStore = useProjectStore()
 
-const codeTabs = [
-  { id: 'ecosystem', label: 'SmartOneDev.ts', icon: Code2 },
-  { id: 'manifesto', label: 'Manifesto.vue', icon: Terminal }
+const stageTabs = [
+  { id: 'config', num: '01', label: 'SmartOneDev.ts', shortLabel: 'Ekosistem' },
+  { id: 'tracks', num: '02', label: 'Disiplin RPL', shortLabel: 'Disiplin' },
+  { id: 'workflow', num: '03', label: 'Alur Git', shortLabel: 'Alur Git' },
 ]
+
+const activeTab = ref('config')
+
+const liveProjectCount = computed(() =>
+  projectStore.projects && projectStore.projects.length > 0 ? projectStore.projects.length : 0
+)
+
+const disciplines = [
+  {
+    code: '01',
+    name: 'Web Engineering',
+    stack: 'HTML5 · TypeScript · Vue 3 · Node.js · Laravel',
+    icon: Globe,
+  },
+  {
+    code: '02',
+    name: 'Mobile Apps',
+    stack: 'Flutter · Dart · REST API · Firebase',
+    icon: Smartphone,
+  },
+  {
+    code: '03',
+    name: 'IoT & Embedded',
+    stack: 'ESP32 · C++ · MQTT · RFID & Sensor',
+    icon: Cpu,
+  },
+  {
+    code: '04',
+    name: 'Open Source & Git',
+    stack: 'Branching · Pull Request · Code Review',
+    icon: GitBranch,
+  },
+]
+
+const cloneCommand = 'git clone https://github.com/smartonesda/guidebook.git'
+const copied = ref(false)
+
+const copyClone = async () => {
+  try {
+    await navigator.clipboard.writeText(cloneCommand)
+    copied.value = true
+    setTimeout(() => {
+      copied.value = false
+    }, 2000)
+  } catch {
+    copied.value = false
+  }
+}
+
+onMounted(async () => {
+  if (projectStore.projects.length === 0) {
+    try {
+      await projectStore.fetchProjects()
+    } catch {
+      // Handled gracefully
+    }
+  }
+})
 </script>
 
 <template>
-  <section id="beranda" class="relative min-h-[92vh] flex items-center justify-center pt-28 pb-16 lg:pt-36 lg:pb-24 overflow-hidden">
-    <!-- Subtle Background Ambient Layer -->
-    <div class="absolute inset-0 bg-[#0B0B0D] pointer-events-none">
-      <div class="dev-grid absolute inset-0 opacity-40"></div>
-      <!-- Subtle Ambient Glows (Material 3 Dark Tonal Accents, NOT harsh neon) -->
-      <div class="absolute -top-32 left-1/4 w-[500px] h-[500px] bg-primary/[0.07] rounded-full blur-[140px]"></div>
-      <div class="absolute top-1/3 right-10 w-[450px] h-[450px] bg-accent-orange/[0.05] rounded-full blur-[130px]"></div>
-      <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-3/4 h-32 bg-gradient-to-t from-[#0B0B0D] to-transparent z-10"></div>
-    </div>
-
-    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-        
-        <!-- Left Column: Content & Direct Value Proposition -->
-        <div class="lg:col-span-7 flex flex-col items-start text-left">
-          
-          <!-- Eyebrow Badge -->
-          <div
-            data-aos="fade-down"
-            class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#18181B] border border-white/[0.08] shadow-sm mb-6"
-          >
-            <span class="relative flex h-2 w-2">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-              <span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-            </span>
-            <span class="text-xs font-semibold text-slate-300 tracking-wide">
-              SMKS ANTARTIKA 1 SIDOARJO
-            </span>
-            <span class="h-3 w-px bg-white/15"></span>
-            <span class="text-xs font-bold text-primary tracking-wider uppercase">
-              RPL Platform
-            </span>
-          </div>
-
-          <!-- Main Heading (Strictly 2 Lines on All Resolutions) -->
+  <section id="beranda" class="bg-swiss-ground border-b-2 border-swiss-ink scroll-mt-20">
+    <div class="swiss-container py-5 sm:py-10 lg:py-12 xl:py-14">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 xl:gap-12 items-center">
+        <!-- LEFT COLUMN: Symmetric Centered on Mobile/Tablet, Asymmetric Editorial on Desktop (6 cols) -->
+        <div class="lg:col-span-6 flex flex-col items-center text-center lg:items-start lg:text-left">
           <h1
-            data-aos="fade-up"
-            data-aos-delay="100"
-            class="text-3xl sm:text-4xl md:text-[2.5rem] lg:text-[2.35rem] xl:text-[2.85rem] font-extrabold text-white tracking-tight leading-[1.15] mb-6"
+            class="font-display font-black text-swiss-ink tracking-[-0.036em] leading-[1.03] text-[clamp(2.25rem,4.7vw,4.2rem)] text-balance"
           >
-            <span class="block whitespace-normal md:whitespace-nowrap">Ekosistem Developer Siswa</span>
-            <span class="block mt-1 sm:mt-1.5 bg-gradient-to-r from-primary via-primary-glow to-accent-orange bg-clip-text text-transparent">
-              SmartOneDev
-            </span>
+            Bangun Kode,<br />
+            Rilis
+            <span
+              class="inline-block bg-swiss-crimson text-white px-2.5 sm:px-3 py-0.5 rounded-[2px] leading-[1.04] align-baseline"
+            >
+              Karya Nyata
+            </span><br />
+            Siswa RPL.
           </h1>
 
-          <!-- Supporting Description -->
-          <p
-            data-aos="fade-up"
-            data-aos-delay="200"
-            class="text-base sm:text-lg text-slate-300 mb-8 max-w-2xl leading-relaxed"
-          >
-            SmartOneDev adalah ruang bagi siswa Rekayasa Perangkat Lunak untuk belajar teknologi modern, membangun project nyata, berkolaborasi dalam tim terbuka, dan menunjukkan karya mereka kepada dunia industri.
+          <p class="mt-3.5 sm:mt-5 text-[14.5px] sm:text-[16.5px] leading-[1.58] sm:leading-[1.62] text-swiss-body max-w-[46ch] mx-auto lg:mx-0">
+            Ruang rekayasa perangkat lunak terbuka SMKS Antartika 1 Sidoarjo untuk belajar lewat guidebook resmi, merilis aplikasi siswa, dan berkolaborasi langsung di GitHub.
           </p>
 
-          <!-- Primary & Secondary CTA Buttons (Symmetrical Mobile & Desktop Layout) -->
-          <div
-            data-aos="fade-up"
-            data-aos-delay="300"
-            class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 w-full sm:w-auto mb-10"
-          >
-            <a
-              href="#karya-preview"
-              class="m3-btn-primary w-full sm:w-auto px-7 py-3.5 text-sm font-semibold rounded-xl group shadow-lg shadow-primary/20 flex items-center justify-center"
+          <!-- Primary & Secondary Actions -->
+          <div class="mt-5 sm:mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-3 w-full sm:w-auto">
+            <RouterLink
+              to="/karya"
+              data-hero-action
+              class="swiss-btn-primary !min-h-[44px] sm:!min-h-[48px] !px-5 sm:!px-6 !text-[14px] sm:!text-[15px]"
             >
               <span>Jelajahi Karya</span>
-              <ArrowRight class="w-4 h-4 transition-transform group-hover:translate-x-1" />
-            </a>
+              <ArrowRight class="w-4 h-4" />
+            </RouterLink>
 
-            <div class="grid grid-cols-2 sm:flex sm:items-center gap-3 sm:gap-4 w-full sm:w-auto">
-              <RouterLink
-                to="/learn"
-                class="m3-btn-secondary px-5 py-3.5 text-sm font-semibold rounded-xl flex items-center justify-center gap-2 text-center"
-              >
-                <BookOpen class="w-4 h-4 text-accent-orange" />
-                <span>Mulai Belajar</span>
-              </RouterLink>
+            <RouterLink
+              to="/learn"
+              class="swiss-btn-outline !min-h-[44px] sm:!min-h-[48px] !px-4 sm:!px-5 !text-[14px] sm:!text-[15px]"
+            >
+              <span>Mulai Belajar</span>
+            </RouterLink>
 
-              <a
-                href="https://github.com/smartonesda"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="m3-btn-secondary px-5 py-3.5 text-sm font-semibold rounded-xl flex items-center justify-center gap-2 text-center"
-                title="GitHub Repositories"
-              >
-                <Github class="w-4 h-4" />
-                <span>GitHub</span>
-              </a>
+            <RouterLink
+              to="/tracker"
+              class="inline-flex items-center gap-1 min-h-[40px] sm:min-h-[44px] px-1 text-[13.5px] sm:text-[14px] font-semibold text-swiss-ink hover:text-swiss-crimson underline decoration-swiss-hairline hover:decoration-swiss-crimson transition-colors"
+            >
+              <span>Tracker Lomba</span>
+              <ArrowUpRight class="w-4 h-4" />
+            </RouterLink>
+          </div>
+
+          <!-- Truthful Live Ecosystem Index Strip -->
+          <dl class="mt-5 pt-4 sm:mt-8 sm:pt-6 border-t border-swiss-hairline w-full max-w-md lg:max-w-none mx-auto lg:mx-0 grid grid-cols-3 text-center lg:text-left">
+            <div class="px-2 sm:px-4 lg:pl-0 lg:pr-5">
+              <dt class="font-sans text-xs font-medium text-swiss-muted">Disiplin RPL</dt>
+              <dd class="mt-1 font-display font-black text-[22px] sm:text-[26px] tracking-[-0.03em] text-swiss-ink tabular-nums leading-none">
+                04
+              </dd>
             </div>
-          </div>
-
-          <!-- Developer Ecosystem Tags -->
-          <div
-            data-aos="fade-up"
-            data-aos-delay="400"
-            class="flex flex-wrap items-center gap-2 pt-6 border-t border-white/[0.08] w-full"
-          >
-            <span class="text-xs font-medium text-slate-500 mr-2">Disiplin Teknis:</span>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#18181B] border border-white/[0.06] text-xs text-slate-300">
-              <Globe class="w-3.5 h-3.5 text-blue-400" />
-              Web Development
-            </span>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#18181B] border border-white/[0.06] text-xs text-slate-300">
-              <Smartphone class="w-3.5 h-3.5 text-emerald-400" />
-              Mobile Apps
-            </span>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#18181B] border border-white/[0.06] text-xs text-slate-300">
-              <Cpu class="w-3.5 h-3.5 text-purple-400" />
-              IoT & Systems
-            </span>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#18181B] border border-white/[0.06] text-xs text-slate-300">
-              <Layers class="w-3.5 h-3.5 text-primary" />
-              Fullstack
-            </span>
-          </div>
-
+            <div class="border-l border-swiss-hairline px-2 sm:px-4 lg:px-5">
+              <dt class="font-sans text-xs font-medium text-swiss-muted">Guidebook</dt>
+              <dd class="mt-1 font-display font-black text-[22px] sm:text-[26px] tracking-[-0.03em] text-swiss-ink tabular-nums leading-none">
+                {{ String(guidebooksData.length).padStart(2, '0') }}
+              </dd>
+            </div>
+            <div class="border-l border-swiss-hairline px-2 sm:px-4 lg:pl-5 lg:pr-0">
+              <dt class="font-sans text-xs font-medium text-swiss-muted">Repositori</dt>
+              <dd class="mt-1 font-display font-black text-[20px] sm:text-[24px] tracking-[-0.03em] text-swiss-crimson leading-none">
+                Open
+              </dd>
+            </div>
+          </dl>
         </div>
 
-        <!-- Right Column: Interactive Developer Workspace Visual Mock -->
-        <div class="lg:col-span-5 relative mt-4 lg:mt-0" data-aos="fade-left" data-aos-delay="200">
-          
-          <!-- Outer Surface Container -->
-          <div class="relative bg-[#111113] border border-white/[0.1] rounded-2xl p-4 sm:p-5 shadow-2xl shadow-black/80">
-            
-            <!-- Code Window Top Bar -->
-            <div class="flex items-center justify-between pb-3 border-b border-white/[0.08] mb-3">
-              <!-- Window control dots -->
-              <div class="flex items-center gap-1.5">
-                <span class="w-3 h-3 rounded-full bg-red-500/80"></span>
-                <span class="w-3 h-3 rounded-full bg-yellow-500/80"></span>
-                <span class="w-3 h-3 rounded-full bg-green-500/80"></span>
-                <span class="ml-2 text-[11px] font-mono text-slate-500">smartone-workspace</span>
-              </div>
+        <!-- RIGHT COLUMN: Sculptural RPL Ecosystem Architectural Stage (6 cols, centered max-w on tablet) -->
+        <div
+          data-hero-thesis
+          class="lg:col-span-6 w-full max-w-2xl mx-auto lg:max-w-none lg:mx-0"
+        >
+          <!-- Outer Sculptural Architectural Frame with Signal Crimson Edge Backing -->
+          <div class="relative pt-2.5 pl-2.5 sm:pt-3 sm:pl-3">
+            <!-- Solid Geometric Crimson Structural Backing (echoes bold geometric energy cleanly without soft blur) -->
+            <div
+              class="absolute top-0 left-0 w-24 h-24 sm:w-28 sm:h-28 bg-swiss-crimson pointer-events-none"
+              aria-hidden="true"
+            ></div>
+            <div
+              class="absolute bottom-0 right-0 w-full h-full border border-swiss-hairline bg-swiss-paper -z-10 pointer-events-none"
+              aria-hidden="true"
+            ></div>
 
-              <!-- Branch indicator -->
-              <div class="flex items-center gap-1 px-2 py-0.5 rounded bg-[#18181B] border border-white/[0.06] text-[11px] font-mono text-slate-400">
-                <GitBranch class="w-3 h-3 text-primary" />
-                <span>main</span>
-              </div>
-            </div>
-
-            <!-- Tab Switcher -->
-            <div class="flex items-center gap-1 mb-4 bg-[#18181B] p-1 rounded-xl border border-white/[0.06]">
-              <button
-                v-for="tab in codeTabs"
-                :key="tab.id"
-                @click="activeTab = tab.id"
-                class="flex-1 flex items-center justify-center gap-2 py-1.5 px-3 rounded-lg text-xs font-mono transition-all"
-                :class="[
-                  activeTab === tab.id
-                    ? 'bg-[#202024] text-white shadow-sm border border-white/[0.08]'
-                    : 'text-slate-400 hover:text-slate-200'
-                ]"
+            <!-- Main Carbon Architectural Panel -->
+            <div class="relative bg-swiss-ink text-white border border-swiss-ink">
+              <!-- Interactive Stage Tab Bar -->
+              <div
+                role="tablist"
+                aria-label="Arsitektur Ekosistem SmartOneDev"
+                class="grid grid-cols-3 border-b border-white/15 bg-swiss-dark-surface"
               >
-                <component :is="tab.icon" class="w-3.5 h-3.5" :class="activeTab === tab.id ? 'text-primary' : 'text-slate-500'" />
-                <span>{{ tab.label }}</span>
-              </button>
+                <button
+                  v-for="tab in stageTabs"
+                  :key="tab.id"
+                  type="button"
+                  role="tab"
+                  :aria-selected="activeTab === tab.id"
+                  @click="activeTab = tab.id"
+                  class="relative min-h-[48px] px-2.5 sm:px-4 text-left flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer border-r border-white/10 last:border-r-0"
+                  :class="
+                    activeTab === tab.id
+                      ? 'bg-swiss-ink text-white'
+                      : 'text-swiss-dark-muted hover:text-white hover:bg-white/[0.03]'
+                  "
+                >
+                  <span
+                    class="font-mono text-[10.5px] sm:text-[11px] font-bold tabular-nums shrink-0"
+                    :class="activeTab === tab.id ? 'text-swiss-dark-crimson' : 'text-swiss-dark-muted'"
+                  >
+                    {{ tab.num }}
+                  </span>
+                  <span
+                    class="text-[12px] sm:text-[13px] font-bold truncate"
+                    :class="tab.id === 'config' ? 'sm:font-mono font-sans' : 'font-sans'"
+                  >
+                    <span class="sm:hidden">{{ tab.shortLabel }}</span>
+                    <span class="hidden sm:inline">{{ tab.label }}</span>
+                  </span>
+                  <span
+                    v-if="activeTab === tab.id"
+                    class="absolute inset-x-0 bottom-0 h-[2px] bg-swiss-crimson"
+                    aria-hidden="true"
+                  ></span>
+                </button>
+              </div>
+
+              <!-- TAB 01: INTERACTIVE TYPESCRIPT ECOSYSTEM SPECIFICATION -->
+              <div v-if="activeTab === 'config'" class="p-3.5 sm:p-6 flex flex-col justify-between sm:min-h-[372px]">
+                <!-- Clean Code Spec Frame with Interactive Clickable Route Strings -->
+                <div class="bg-swiss-dark-surface border border-white/12 p-3 sm:p-5 font-mono text-[10.5px] xs:text-[11.5px] sm:text-[13px] leading-[1.72] sm:leading-[1.78] overflow-x-auto whitespace-nowrap">
+                  <div class="text-swiss-dark-muted mb-1">// smartonedev.smkantartika1sda.sch.id</div>
+                  <div>
+                    <span class="text-swiss-dark-crimson">export const</span>
+                    <span class="text-white font-semibold"> smartOneDev</span>
+                    <span class="text-swiss-dark-muted"> = {</span>
+                  </div>
+                  <div class="pl-4">
+                    <span class="text-swiss-dark-muted">sekolah: </span>
+                    <span class="text-swiss-dark-ink">'SMKS Antartika 1 Sidoarjo'</span>,
+                  </div>
+                  <div class="pl-4">
+                    <span class="text-swiss-dark-muted">jurusan: </span>
+                    <span class="text-swiss-dark-ink">'Rekayasa Perangkat Lunak'</span>,
+                  </div>
+                  <div class="pl-4">
+                    <span class="text-swiss-dark-muted">fokus: </span>
+                    <span class="text-white">['Web', 'Mobile', 'IoT', 'Open Source']</span>,
+                  </div>
+                  <div class="pl-4">
+                    <span class="text-swiss-dark-muted">portal: {</span>
+                  </div>
+                  <div class="pl-8">
+                    <span class="text-swiss-dark-muted">karya: </span>
+                    <RouterLink
+                      to="/karya"
+                      class="text-emerald-400 hover:underline decoration-emerald-400"
+                    >'/karya'</RouterLink>,
+                    <span v-if="liveProjectCount > 0" class="text-swiss-dark-muted"> // {{ String(liveProjectCount).padStart(2, '0') }} rilis</span>
+                  </div>
+                  <div class="pl-8">
+                    <span class="text-swiss-dark-muted">learn: </span>
+                    <RouterLink
+                      to="/learn"
+                      class="text-emerald-400 hover:underline decoration-emerald-400"
+                    >'/learn'</RouterLink>,
+                    <span class="text-swiss-dark-muted"> // {{ String(guidebooksData.length).padStart(2, '0') }} guidebook</span>
+                  </div>
+                  <div class="pl-8">
+                    <span class="text-swiss-dark-muted">tracker: </span>
+                    <RouterLink
+                      to="/tracker"
+                      class="text-emerald-400 hover:underline decoration-emerald-400"
+                    >'/tracker'</RouterLink>,
+                  </div>
+                  <div class="pl-8">
+                    <span class="text-swiss-dark-muted">github: </span>
+                    <a
+                      href="https://github.com/smartonesda"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="text-swiss-dark-crimson hover:underline"
+                    >'github.com/smartonesda'</a>
+                  </div>
+                  <div class="pl-4 text-swiss-dark-muted">},</div>
+                  <div class="text-swiss-dark-muted">} <span class="text-swiss-dark-crimson">as const</span>;</div>
+                </div>
+
+                <!-- Interactive Quick-Jump Bar Inside Stage -->
+                <div class="mt-4 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-2.5">
+                    <img
+                      src="/assets/images/smartone-mark.png"
+                      alt=""
+                      aria-hidden="true"
+                      class="w-5 h-5 object-contain shrink-0"
+                    />
+                    <span class="font-sans text-xs font-semibold text-swiss-dark-ink">
+                      Lab Rekayasa Perangkat Lunak · Sidoarjo
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    @click="activeTab = 'tracks'"
+                    class="inline-flex items-center gap-1 font-sans text-xs font-bold text-white hover:text-swiss-dark-crimson transition-colors cursor-pointer"
+                  >
+                    <span>Lihat 4 Disiplin RPL</span>
+                    <ArrowRight class="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              <!-- TAB 02: 4 REAL RPL ENGINEERING DISCIPLINES -->
+              <div v-else-if="activeTab === 'tracks'" class="p-5 sm:p-6 flex flex-col justify-between min-h-[372px]">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div
+                    v-for="item in disciplines"
+                    :key="item.code"
+                    class="bg-swiss-dark-surface border border-white/15 p-4 flex flex-col justify-between gap-3 hover:border-swiss-crimson/70 transition-colors"
+                  >
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-mono text-xs font-bold text-swiss-dark-crimson tabular-nums">
+                        {{ item.code }}
+                      </span>
+                      <component :is="item.icon" class="w-4 h-4 text-swiss-dark-muted" />
+                    </div>
+                    <div>
+                      <h2 class="font-display font-bold text-[15.5px] text-white leading-snug">
+                        {{ item.name }}
+                      </h2>
+                      <p class="mt-1.5 font-mono text-[11px] leading-[1.5] text-swiss-dark-muted">
+                        {{ item.stack }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mt-4 pt-4 border-t border-white/15 flex items-center justify-between gap-3">
+                  <span class="font-sans text-xs text-swiss-dark-muted">
+                    Kurikulum praktik berbasis proyek nyata
+                  </span>
+                  <RouterLink
+                    to="/learn"
+                    class="inline-flex items-center gap-1 text-xs font-bold text-white hover:text-swiss-dark-crimson transition-colors"
+                  >
+                    <span>Buka Learn Center</span>
+                    <ArrowRight class="w-3.5 h-3.5" />
+                  </RouterLink>
+                </div>
+              </div>
+
+              <!-- TAB 03: VERIFIED OPEN-SOURCE GIT CONTRIBUTION FLOW -->
+              <div v-else class="p-5 sm:p-6 flex flex-col justify-between min-h-[372px]">
+                <div class="space-y-4">
+                  <div class="bg-swiss-dark-surface border border-white/15 p-4">
+                    <div class="flex items-center justify-between gap-3 pb-3 border-b border-white/10">
+                      <span class="font-sans text-xs font-semibold text-swiss-dark-ink">
+                        Repositori Guidebook SmartOneDev
+                      </span>
+                      <button
+                        type="button"
+                        @click="copyClone"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1 border border-white/20 text-xs font-medium text-white hover:bg-white hover:text-swiss-ink transition-colors cursor-pointer"
+                      >
+                        <Check v-if="copied" class="w-3.5 h-3.5 text-emerald-400" />
+                        <Copy v-else class="w-3.5 h-3.5" />
+                        <span>{{ copied ? 'Tersalin' : 'Salin' }}</span>
+                      </button>
+                    </div>
+                    <pre class="mt-3 font-mono text-xs leading-[1.7] text-swiss-dark-ink whitespace-pre-wrap break-all sm:whitespace-pre sm:break-normal"><code><span class="text-swiss-dark-crimson">$</span> {{ cloneCommand }}
+<span class="text-swiss-dark-crimson">$</span> cd guidebook
+<span class="text-swiss-dark-crimson">$</span> git checkout -b feat/materi-baru</code></pre>
+                  </div>
+
+                  <ol class="border-t border-b border-white/15 divide-y divide-white/15 text-xs sm:text-[13px]">
+                    <li class="py-2.5 flex items-baseline gap-3">
+                      <span class="font-mono font-bold text-swiss-dark-crimson tabular-nums">01</span>
+                      <span class="text-white font-semibold">Fork &amp; Clone</span>
+                      <span class="text-swiss-dark-muted ml-auto">github.com/smartonesda</span>
+                    </li>
+                    <li class="py-2.5 flex items-baseline gap-3">
+                      <span class="font-mono font-bold text-swiss-dark-crimson tabular-nums">02</span>
+                      <span class="text-white font-semibold">Feature Branch</span>
+                      <span class="text-swiss-dark-muted ml-auto">Commit terstruktur</span>
+                    </li>
+                    <li class="py-2.5 flex items-baseline gap-3">
+                      <span class="font-mono font-bold text-swiss-dark-crimson tabular-nums">03</span>
+                      <span class="text-white font-semibold">Pull Request &amp; Review</span>
+                      <span class="text-swiss-dark-muted ml-auto">Mentoring lintas kelas</span>
+                    </li>
+                  </ol>
+                </div>
+
+                <div class="mt-4 pt-4 border-t border-white/15 flex items-center justify-between gap-3">
+                  <RouterLink
+                    to="/tracker"
+                    class="font-sans text-xs font-medium text-swiss-dark-ink hover:text-white transition-colors"
+                  >
+                    Tracker Lomba RPL &rarr;
+                  </RouterLink>
+                  <a
+                    href="https://github.com/smartonesda"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1 text-xs font-bold text-white hover:text-swiss-dark-crimson transition-colors"
+                  >
+                    <span>Buka Organisasi GitHub</span>
+                    <ArrowUpRight class="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              </div>
             </div>
-
-            <!-- Code Editor Frame -->
-            <div class="bg-[#0B0B0D] rounded-xl p-4 font-mono text-xs text-slate-300 border border-white/[0.06] overflow-x-auto min-h-[220px]">
-              
-              <!-- Tab 1: SmartOneDev.ts -->
-              <div v-if="activeTab === 'ecosystem'" class="space-y-1.5 leading-relaxed">
-                <p class="text-slate-500">// SmartOneDev Core Ecosystem Configuration</p>
-                <p>
-                  <span class="text-purple-400">export const</span>
-                  <span class="text-blue-300"> smartOneDev</span>:
-                  <span class="text-yellow-300"> Ecosystem</span> = {
-                </p>
-                <p class="pl-4">
-                  <span class="text-slate-400">institution:</span>
-                  <span class="text-emerald-300"> 'SMKS Antartika 1 Sidoarjo'</span>,
-                </p>
-                <p class="pl-4">
-                  <span class="text-slate-400">department:</span>
-                  <span class="text-emerald-300"> 'Rekayasa Perangkat Lunak'</span>,
-                </p>
-                <p class="pl-4">
-                  <span class="text-slate-400">students:</span>
-                  <span class="text-accent-orange font-bold"> 500+</span>,
-                </p>
-                <p class="pl-4">
-                  <span class="text-slate-400">projects:</span>
-                  <span class="text-accent-orange font-bold"> 120+</span>,
-                </p>
-                <p class="pl-4">
-                  <span class="text-slate-400">corePillars:</span> [
-                  <span class="text-emerald-300">'Learn'</span>,
-                  <span class="text-emerald-300">'Build'</span>,
-                  <span class="text-emerald-300">'Collaborate'</span>
-                  ],
-                </p>
-                <p class="pl-4">
-                  <span class="text-slate-400">readyForIndustry:</span>
-                  <span class="text-primary font-bold"> true</span>
-                </p>
-                <p>};</p>
-              </div>
-
-              <!-- Tab 2: Manifesto.vue -->
-              <div v-else class="space-y-1.5 leading-relaxed">
-                <p class="text-slate-500">&lt;!-- Student Developer Manifesto --&gt;</p>
-                <p><span class="text-red-400">&lt;template&gt;</span></p>
-                <p class="pl-4">
-                  <span class="text-red-400">&lt;div</span> <span class="text-yellow-300">class</span>=<span class="text-emerald-300">"dev-journey"</span><span class="text-red-400">&gt;</span>
-                </p>
-                <p class="pl-8">
-                  <span class="text-red-400">&lt;h3&gt;</span>Dari Siswa untuk Industri<span class="text-red-400">&lt;/h3&gt;</span>
-                </p>
-                <p class="pl-8">
-                  <span class="text-red-400">&lt;p&gt;</span>Kode nyata, solusi nyata, masa depan nyata.<span class="text-red-400">&lt;/p&gt;</span>
-                </p>
-                <p class="pl-4"><span class="text-red-400">&lt;/div&gt;</span></p>
-                <p><span class="text-red-400">&lt;/template&gt;</span></p>
-              </div>
-            </div>
-
-            <!-- Floating Product Telemetry Chips -->
-            <div class="mt-4 grid grid-cols-2 gap-3">
-              <div class="bg-[#18181B] border border-white/[0.08] rounded-xl p-3 flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
-                  <CheckCircle2 class="w-4 h-4 text-emerald-400" />
-                </div>
-                <div>
-                  <div class="text-[11px] font-bold text-white">CI/CD Pipeline</div>
-                  <div class="text-[10px] text-slate-400">All Tests Passing</div>
-                </div>
-              </div>
-
-              <div class="bg-[#18181B] border border-white/[0.08] rounded-xl p-3 flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
-                  <Sparkles class="w-4 h-4 text-primary" />
-                </div>
-                <div>
-                  <div class="text-[11px] font-bold text-white">Production Grade</div>
-                  <div class="text-[10px] text-slate-400">Standardized Code</div>
-                </div>
-              </div>
-            </div>
-
           </div>
-
-          <!-- Subtle Decorative Backdrop Edge -->
-          <div class="absolute -inset-1 bg-gradient-to-r from-primary/10 to-accent-orange/10 rounded-3xl blur-xl -z-10 opacity-70"></div>
         </div>
-
       </div>
     </div>
   </section>

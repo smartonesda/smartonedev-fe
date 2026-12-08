@@ -1,12 +1,12 @@
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useGalleryStore } from '@/stores/gallery'
 import { useCategoryStore } from '@/stores/categories'
 import axios from 'axios'
-import { 
-  ArrowLeft, 
-  Save, 
+import {
+  ArrowLeft,
+  Save,
   Loader2,
   Plus,
   X,
@@ -22,8 +22,8 @@ import {
   KeyRound,
   Eye,
   EyeOff,
-  Copy,
-  Check
+  Check,
+  AlertTriangle
 } from 'lucide-vue-next'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api'
@@ -33,7 +33,7 @@ const galleryStore = useGalleryStore()
 const categoryStore = useCategoryStore()
 
 const isEditing = computed(() => route.params.id !== undefined)
-const pageTitle = computed(() => isEditing.value ? 'Edit Karya' : 'Tambah Karya Baru')
+const pageTitle = computed(() => (isEditing.value ? 'Edit Karya' : 'Tambah Karya Baru'))
 
 const isLoading = ref(false)
 const isSubmitting = ref(false)
@@ -42,7 +42,7 @@ const isUploadingScreenshot = ref(false)
 const uploadError = ref('')
 const screenshotError = ref('')
 const imagePreview = ref('')
-const originalImage = ref('') // Track original image for cleanup
+const originalImage = ref('')
 
 // Toast notification
 const toast = ref({ show: false, message: '', type: 'success' })
@@ -92,17 +92,16 @@ const credUsernameInput = ref('')
 const credPasswordInput = ref('')
 const credNoteInput = ref('')
 const showCredPassword = ref(false)
-const copiedField = ref(null)
 
-// Categories now from store
-const categories = computed(() => categoryStore.categories.map(c => c.name))
+// Categories from store
+const categories = computed(() => categoryStore.categories.map((c) => c.name))
 const gradients = [
-  { value: 'from-red-600 to-red-900', label: 'Red', preview: 'bg-gradient-to-r from-red-600 to-red-900' },
-  { value: 'from-red-500 to-stone-900', label: 'Red Stone', preview: 'bg-gradient-to-r from-red-500 to-stone-900' },
-  { value: 'from-amber-600 to-red-900', label: 'Amber Red', preview: 'bg-gradient-to-r from-amber-600 to-red-900' },
-  { value: 'from-orange-600 to-red-800', label: 'Orange Red', preview: 'bg-gradient-to-r from-orange-600 to-red-800' },
-  { value: 'from-red-500 to-amber-700', label: 'Red Amber', preview: 'bg-gradient-to-r from-red-500 to-amber-700' },
-  { value: 'from-stone-700 to-red-900', label: 'Stone Red', preview: 'bg-gradient-to-r from-stone-700 to-red-900' }
+  { value: 'from-red-600 to-red-900', label: 'Crimson Dark', swatch: '#b31221' },
+  { value: 'from-red-500 to-stone-900', label: 'Crimson Carbon', swatch: '#0e1116' },
+  { value: 'from-amber-600 to-red-900', label: 'Amber Crimson', swatch: '#b45309' },
+  { value: 'from-orange-600 to-red-800', label: 'Vermilion', swatch: '#d6192a' },
+  { value: 'from-red-500 to-amber-700', label: 'Signal Rust', swatch: '#c2410c' },
+  { value: 'from-stone-700 to-red-900', label: 'Slate Ink', swatch: '#374151' }
 ]
 const icons = [
   { value: 'globe', label: 'Web', icon: Globe },
@@ -115,17 +114,14 @@ const icons = [
 
 // Load project data if editing
 onMounted(async () => {
-  // Start loading immediately to prevent flash
   isLoading.value = true
-  
+
   try {
-    // Fetch categories
     await categoryStore.fetchCategories()
-    
+
     if (isEditing.value) {
-      // Fetch from store or API
       await galleryStore.fetchProjects()
-      const project = galleryStore.projects.find(p => p.id === route.params.id)
+      const project = galleryStore.projects.find((p) => p.id === route.params.id)
       if (project) {
         formData.value = {
           ...project,
@@ -137,8 +133,10 @@ onMounted(async () => {
           login_credentials: Array.isArray(project.login_credentials) ? [...project.login_credentials] : []
         }
         imagePreview.value = project.image || ''
-        originalImage.value = project.image || '' // Store original for comparison
+        originalImage.value = project.image || ''
       }
+    } else if (categories.value.length > 0 && !categories.value.includes(formData.value.category)) {
+      formData.value.category = categories.value[0]
     }
   } catch (error) {
     console.error('Error loading:', error)
@@ -156,7 +154,7 @@ const addTech = () => {
 }
 
 const removeTech = (tech) => {
-  formData.value.tech = formData.value.tech.filter(t => t !== tech)
+  formData.value.tech = formData.value.tech.filter((t) => t !== tech)
 }
 
 // Screenshot functions
@@ -173,7 +171,7 @@ const addScreenshot = () => {
   }
 }
 
-// Helper to detect images managed by our backend storage (Cloudinary)
+// Detect images managed by backend storage (Cloudinary)
 const isManagedStorageUrl = (url) => {
   if (!url || typeof url !== 'string') return false
   return url.includes('res.cloudinary.com') || url.includes('cloudinary.com')
@@ -187,22 +185,19 @@ const extractFilenameFromUrl = (url) => {
 
 const removeScreenshot = async (index) => {
   const screenshot = formData.value.screenshots[index]
-  
-  // If it's an uploaded image (managed storage URL), delete from storage
+
   if (isManagedStorageUrl(screenshot?.url)) {
     try {
       const filename = extractFilenameFromUrl(screenshot.url)
-      
       const token = localStorage.getItem('token')
       await axios.delete(`${API_URL}/gallery/image/${encodeURIComponent(filename)}`, {
-        headers: { 'Authorization': `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` }
       })
     } catch (error) {
       console.error('Failed to delete image from storage:', error)
-      // Continue with removal from array even if storage delete fails
     }
   }
-  
+
   formData.value.screenshots.splice(index, 1)
 }
 
@@ -250,11 +245,11 @@ const uploadImage = async (event) => {
 
   const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
   if (!allowedTypes.includes(file.type)) {
-    uploadError.value = 'Format tidak didukung'
+    uploadError.value = 'Format tidak didukung (gunakan JPG, PNG, GIF, atau WebP).'
     return
   }
   if (file.size > 5 * 1024 * 1024) {
-    uploadError.value = 'Max 5MB'
+    uploadError.value = 'Ukuran file maksimal 5MB.'
     return
   }
 
@@ -262,13 +257,12 @@ const uploadImage = async (event) => {
   uploadError.value = ''
 
   try {
-    // Delete old image from storage if it was uploaded to managed storage
     if (isManagedStorageUrl(formData.value.image)) {
       try {
         const oldFilename = extractFilenameFromUrl(formData.value.image)
         const token = localStorage.getItem('token')
         await axios.delete(`${API_URL}/gallery/image/${encodeURIComponent(oldFilename)}`, {
-          headers: { 'Authorization': `Bearer ${token}` }
+          headers: { Authorization: `Bearer ${token}` }
         })
       } catch (e) {
         console.error('Failed to delete old image:', e)
@@ -278,11 +272,11 @@ const uploadImage = async (event) => {
     const formDataUpload = new FormData()
     formDataUpload.append('image', file)
     const token = localStorage.getItem('token')
-    
+
     const response = await axios.post(`${API_URL}/gallery/upload`, formDataUpload, {
       headers: {
         'Content-Type': 'multipart/form-data',
-        'Authorization': `Bearer ${token}`
+        Authorization: `Bearer ${token}`
       }
     })
 
@@ -291,7 +285,7 @@ const uploadImage = async (event) => {
       imagePreview.value = response.data.data.url
     }
   } catch (error) {
-    uploadError.value = 'Upload gagal'
+    uploadError.value = 'Upload gagal. Periksa koneksi lalu coba lagi.'
   } finally {
     isUploading.value = false
   }
@@ -303,7 +297,7 @@ const uploadScreenshot = async (event) => {
 
   const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
   if (!allowedTypes.includes(file.type)) {
-    screenshotError.value = 'Format tidak didukung'
+    screenshotError.value = 'Format tidak didukung.'
     return
   }
 
@@ -314,11 +308,11 @@ const uploadScreenshot = async (event) => {
     const formDataUpload = new FormData()
     formDataUpload.append('image', file)
     const token = localStorage.getItem('token')
-    
+
     const response = await axios.post(`${API_URL}/gallery/upload`, formDataUpload, {
       headers: {
         'Content-Type': 'multipart/form-data',
-        'Authorization': `Bearer ${token}`
+        Authorization: `Bearer ${token}`
       }
     })
 
@@ -331,7 +325,7 @@ const uploadScreenshot = async (event) => {
       screenshotCaptionInput.value = ''
     }
   } catch (error) {
-    screenshotError.value = 'Upload gagal'
+    screenshotError.value = 'Upload screenshot gagal.'
   } finally {
     isUploadingScreenshot.value = false
   }
@@ -339,34 +333,32 @@ const uploadScreenshot = async (event) => {
 
 // Submit form
 const handleSubmit = async () => {
-  // Validation
   if (!formData.value.title?.trim()) {
-    showToast('Judul wajib diisi!', 'error')
+    showToast('Judul wajib diisi.', 'error')
     return
   }
   if (!formData.value.category) {
-    showToast('Kategori wajib dipilih!', 'error')
+    showToast('Kategori wajib dipilih.', 'error')
     return
   }
   if (!formData.value.description?.trim()) {
-    showToast('Deskripsi wajib diisi!', 'error')
+    showToast('Deskripsi wajib diisi.', 'error')
     return
   }
   if (!formData.value.author?.trim()) {
-    showToast('Author/Tim wajib diisi!', 'error')
+    showToast('Author/Tim wajib diisi.', 'error')
     return
   }
 
   isSubmitting.value = true
   try {
-    // Cleanup: If image changed and old image was from managed storage, delete it
     if (isEditing.value && isManagedStorageUrl(originalImage.value)) {
       if (formData.value.image !== originalImage.value) {
         try {
           const oldFilename = extractFilenameFromUrl(originalImage.value)
           const token = localStorage.getItem('token')
           await axios.delete(`${API_URL}/gallery/image/${encodeURIComponent(oldFilename)}`, {
-            headers: { 'Authorization': `Bearer ${token}` }
+            headers: { Authorization: `Bearer ${token}` }
           })
         } catch (e) {
           console.error('Failed to cleanup old image:', e)
@@ -376,10 +368,10 @@ const handleSubmit = async () => {
 
     if (isEditing.value) {
       await galleryStore.updateProject(formData.value.id, formData.value)
-      showToast('Karya berhasil diupdate! 🎉', 'success')
+      showToast('Karya berhasil diperbarui.', 'success')
     } else {
       await galleryStore.createProject(formData.value)
-      showToast('Karya berhasil ditambahkan! 🎉', 'success')
+      showToast('Karya berhasil ditambahkan.', 'success')
     }
     setTimeout(() => {
       router.push('/dashboard/gallery')
@@ -396,9 +388,7 @@ const goBack = () => {
   router.push('/dashboard/gallery')
 }
 
-// ──────────────────────────────────────────
 // Login Credentials functions
-// ──────────────────────────────────────────
 const addCredential = () => {
   if (!credUsernameInput.value.trim() || !credPasswordInput.value.trim()) return
   if (!formData.value.login_credentials) formData.value.login_credentials = []
@@ -418,178 +408,179 @@ const addCredential = () => {
 const removeCredential = (index) => {
   formData.value.login_credentials.splice(index, 1)
 }
-
-const copyToClipboard = async (text, fieldKey) => {
-  try {
-    await navigator.clipboard.writeText(text)
-    copiedField.value = fieldKey
-    setTimeout(() => { copiedField.value = null }, 2000)
-  } catch (e) {
-    console.error('Copy failed:', e)
-  }
-}
 </script>
 
 <template>
-  <div class="max-w-4xl mx-auto overflow-x-hidden">
+  <div class="max-w-4xl space-y-6">
     <!-- Toast Notification -->
     <Teleport to="body">
       <Transition name="toast">
-        <div 
+        <div
           v-if="toast.show"
-          class="fixed top-6 right-6 z-50 flex items-center gap-3 px-5 py-4 rounded-xl shadow-2xl border backdrop-blur-sm animate-slideIn"
-          :class="toast.type === 'success' 
-            ? 'bg-green-500/90 border-green-400 text-white' 
-            : 'bg-red-500/90 border-red-400 text-white'"
+          role="status"
+          class="fixed top-5 right-5 z-50 max-w-sm bg-swiss-ink text-white border border-swiss-ink border-l-[4px] px-4 py-3.5 flex items-center gap-3"
+          :class="toast.type === 'success' ? 'border-l-swiss-teal' : 'border-l-swiss-crimson'"
         >
-          <div class="w-6 h-6 flex items-center justify-center rounded-full bg-white/20">
-            <span v-if="toast.type === 'success'" class="text-lg">✓</span>
-            <span v-else class="text-lg">!</span>
-          </div>
-          <span class="font-medium">{{ toast.message }}</span>
-          <button @click="toast.show = false" class="ml-2 hover:bg-white/20 rounded-full p-1 transition-colors">
+          <Check v-if="toast.type === 'success'" class="w-4 h-4 text-emerald-400 shrink-0" />
+          <AlertTriangle v-else class="w-4 h-4 text-swiss-dark-crimson shrink-0" />
+          <span class="text-sm font-medium leading-snug flex-1">{{ toast.message }}</span>
+          <button
+            type="button"
+            @click="toast.show = false"
+            aria-label="Tutup notifikasi"
+            class="p-1 text-swiss-dark-muted hover:text-white transition-colors"
+          >
             <X class="w-4 h-4" />
           </button>
         </div>
       </Transition>
     </Teleport>
 
-    <!-- Header -->
-    <div class="flex items-center gap-4 mb-8">
-      <button 
+    <!-- Page Header -->
+    <div class="flex items-start gap-4 pb-6 border-b border-swiss-ink/15">
+      <button
+        type="button"
         @click="goBack"
-        class="p-2 bg-dark-800 hover:bg-dark-700 rounded-lg text-slate-400 hover:text-white transition-colors"
+        aria-label="Kembali ke Galeri Karya"
+        class="w-11 h-11 rounded-[2px] border border-swiss-ink/25 bg-swiss-ground hover:bg-swiss-ink hover:text-white hover:border-swiss-ink text-swiss-ink flex items-center justify-center transition-colors shrink-0"
       >
-        <ArrowLeft class="w-5 h-5" />
+        <ArrowLeft class="w-4 h-4" />
       </button>
-      <div>
-        <h1 class="text-3xl font-bold text-white">{{ pageTitle }}</h1>
-        <p class="text-slate-400">Lengkapi informasi project di bawah ini</p>
+      <div class="min-w-0">
+        <h1 class="font-display text-[1.75rem] sm:text-[2rem] font-extrabold tracking-[-0.03em] leading-[1.1] text-swiss-ink">
+          {{ pageTitle }}
+        </h1>
+        <p class="mt-1.5 text-sm text-swiss-body">
+          Lengkapi metadata proyek, dokumentasi media, cerita pengembangan, dan akun demo di bawah ini.
+        </p>
       </div>
     </div>
 
-    <!-- Loading State -->
-    <div v-if="isLoading" class="space-y-4 sm:space-y-6">
-      <div class="bg-dark-900 border border-dark-800 rounded-xl sm:rounded-2xl p-4 sm:p-8">
-        <div class="flex items-center justify-center py-12">
-          <div class="text-center">
-            <Loader2 class="w-10 h-10 text-primary animate-spin mx-auto mb-4" />
-            <p class="text-slate-400">Memuat data...</p>
-          </div>
+    <!-- Loading Skeleton -->
+    <div v-if="isLoading" class="space-y-5">
+      <div v-for="n in 3" :key="n" class="border border-swiss-ink/15 border-t-2 border-t-swiss-ink bg-swiss-ground p-6 space-y-4">
+        <div class="h-5 w-44 bg-swiss-paper-hover animate-pulse"></div>
+        <div class="h-11 w-full bg-swiss-paper-hover animate-pulse"></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="h-11 bg-swiss-paper-hover animate-pulse"></div>
+          <div class="h-11 bg-swiss-paper-hover animate-pulse"></div>
         </div>
       </div>
     </div>
 
-    <!-- Form -->
-    <form v-else @submit.prevent="handleSubmit" class="space-y-4 sm:space-y-6">
-      <!-- Basic Info Card -->
-      <div class="bg-dark-900 border border-dark-800 rounded-xl sm:rounded-2xl p-4 sm:p-8">
-        <h2 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
-          <div class="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center">
-            <span class="text-primary font-bold">1</span>
-          </div>
-          Informasi Dasar
+    <!-- Main Form -->
+    <form v-else @submit.prevent="handleSubmit" class="space-y-6">
+      <!-- 01. Basic Information -->
+      <section class="border border-swiss-ink/20 border-t-2 border-t-swiss-ink bg-swiss-ground p-5 sm:p-7">
+        <h2 class="flex items-center gap-3 pb-4 mb-6 border-b border-swiss-ink/15 font-display text-lg font-bold tracking-[-0.02em] text-swiss-ink">
+          <span class="font-mono text-xs font-bold text-swiss-crimson tabular-nums">01</span>
+          <span>Informasi Dasar</span>
         </h2>
-        
-        <div class="space-y-6">
-          <!-- Title -->
+
+        <div class="space-y-5">
           <div>
-            <label class="block text-sm font-medium text-slate-300 mb-2">Judul Project *</label>
+            <label for="project-title" class="block text-sm font-semibold text-swiss-ink mb-2">
+              Judul Project <span class="text-swiss-crimson">*</span>
+            </label>
             <input
+              id="project-title"
               v-model="formData.title"
               type="text"
               required
-              class="w-full px-4 py-3 bg-dark-800 border border-dark-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-              placeholder="Masukkan nama project..."
+              class="swiss-input"
+              placeholder="Contoh: ChillFinance — Aplikasi Tabungan Siswa"
             />
           </div>
-          
-          <!-- Category & Author -->
+
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label class="block text-sm font-medium text-slate-300 mb-2">Kategori *</label>
+              <label for="project-category" class="block text-sm font-semibold text-swiss-ink mb-2">
+                Kategori <span class="text-swiss-crimson">*</span>
+              </label>
               <select
+                id="project-category"
                 v-model="formData.category"
-                class="w-full px-4 py-3 bg-dark-800 border border-dark-700 rounded-xl text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                class="swiss-input"
               >
                 <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
               </select>
             </div>
             <div>
-              <label class="block text-sm font-medium text-slate-300 mb-2">Author / Tim</label>
+              <label for="project-author" class="block text-sm font-semibold text-swiss-ink mb-2">
+                Author / Tim <span class="text-swiss-crimson">*</span>
+              </label>
               <input
+                id="project-author"
                 v-model="formData.author"
                 type="text"
-                class="w-full px-4 py-3 bg-dark-800 border border-dark-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-                placeholder="Nama pembuat..."
+                class="swiss-input"
+                placeholder="Nama siswa atau tim pembuat..."
               />
             </div>
           </div>
-          
-          <!-- Description -->
+
           <div>
-            <label class="block text-sm font-medium text-slate-300 mb-2">Deskripsi</label>
+            <label for="project-description" class="block text-sm font-semibold text-swiss-ink mb-2">
+              Deskripsi Singkat <span class="text-swiss-crimson">*</span>
+            </label>
             <textarea
+              id="project-description"
               v-model="formData.description"
               rows="4"
-              class="w-full px-4 py-3 bg-dark-800 border border-dark-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all resize-none"
-              placeholder="Jelaskan tentang project ini..."
+              class="swiss-textarea"
+              placeholder="Jelaskan fungsi utama, target pengguna, dan keunikan proyek ini..."
             ></textarea>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- Media Card -->
-      <div class="bg-dark-900 border border-dark-800 rounded-2xl p-8">
-        <h2 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
-          <div class="w-8 h-8 rounded-lg bg-green-500/20 flex items-center justify-center">
-            <span class="text-green-400 font-bold">2</span>
-          </div>
-          Media & Gambar
+      <!-- 02. Media & Screenshots -->
+      <section class="border border-swiss-ink/20 border-t-2 border-t-swiss-ink bg-swiss-ground p-5 sm:p-7">
+        <h2 class="flex items-center gap-3 pb-4 mb-6 border-b border-swiss-ink/15 font-display text-lg font-bold tracking-[-0.02em] text-swiss-ink">
+          <span class="font-mono text-xs font-bold text-swiss-crimson tabular-nums">02</span>
+          <span>Media &amp; Gambar</span>
         </h2>
-        
+
         <div class="space-y-6">
           <!-- Main Image -->
           <div>
-            <label class="block text-sm font-medium text-slate-300 mb-2">Gambar Utama</label>
+            <label class="block text-sm font-semibold text-swiss-ink mb-2">Gambar Utama (Thumbnail)</label>
             <div class="flex flex-col sm:flex-row gap-4">
-              <!-- Preview -->
-              <div class="w-full sm:w-48 h-40 sm:h-32 bg-dark-800 rounded-xl overflow-hidden border border-dark-700 flex-shrink-0">
-                <img 
-                  v-if="imagePreview" 
-                  :src="imagePreview" 
-                  alt="Preview"
+              <div class="w-full sm:w-56 aspect-[16/10] bg-swiss-paper border border-swiss-ink/20 overflow-hidden shrink-0">
+                <img
+                  v-if="imagePreview"
+                  :src="imagePreview"
+                  alt="Preview gambar utama"
                   class="w-full h-full object-cover"
                 />
-                <div v-else class="w-full h-full flex items-center justify-center text-slate-500">
-                  <ImageIcon class="w-8 h-8" />
+                <div v-else class="w-full h-full flex flex-col items-center justify-center gap-1.5 text-swiss-muted">
+                  <ImageIcon class="w-6 h-6" />
+                  <span class="font-mono text-[11px] uppercase tracking-[0.1em]">Belum ada gambar</span>
                 </div>
               </div>
-              
-              <!-- Upload Controls -->
-              <div class="flex-1 space-y-3">
+
+              <div class="flex-1 space-y-3 min-w-0">
                 <input
                   v-model="formData.image"
                   type="url"
-                  class="w-full px-4 py-2.5 bg-dark-800 border border-dark-700 rounded-lg text-white text-sm placeholder-slate-500 focus:outline-none focus:border-primary"
+                  class="swiss-input font-mono text-xs"
                   placeholder="https://example.com/image.jpg"
                   @input="imagePreview = formData.image"
                 />
-                
-                <!-- OR Divider -->
+
                 <div class="flex items-center gap-3">
-                  <div class="flex-1 h-px bg-dark-700"></div>
-                  <span class="text-xs text-slate-500 font-medium">ATAU</span>
-                  <div class="flex-1 h-px bg-dark-700"></div>
+                  <div class="flex-1 h-px bg-swiss-ink/15"></div>
+                  <span class="font-mono text-[11px] uppercase tracking-[0.1em] text-swiss-muted">atau upload</span>
+                  <div class="flex-1 h-px bg-swiss-ink/15"></div>
                 </div>
-                
-                <label 
-                  class="flex items-center justify-center gap-2 w-full px-4 py-2.5 bg-primary/20 hover:bg-primary/30 text-primary border border-primary/30 rounded-lg cursor-pointer transition-colors"
-                  :class="{ 'opacity-50': isUploading }"
+
+                <label
+                  class="min-h-[44px] px-4 py-2.5 flex items-center justify-center gap-2 w-full bg-swiss-paper hover:bg-swiss-ink hover:text-white text-swiss-ink border border-swiss-ink/30 rounded-[2px] text-sm font-semibold cursor-pointer transition-colors"
+                  :class="{ 'opacity-50 pointer-events-none': isUploading }"
                 >
                   <Loader2 v-if="isUploading" class="w-4 h-4 animate-spin" />
                   <Upload v-else class="w-4 h-4" />
-                  <span class="font-medium">{{ isUploading ? 'Uploading...' : 'Upload File' }}</span>
+                  <span>{{ isUploading ? 'Mengunggah...' : 'Upload File Gambar (Max 5MB)' }}</span>
                   <input
                     type="file"
                     accept="image/*"
@@ -598,505 +589,553 @@ const copyToClipboard = async (text, fieldKey) => {
                     :disabled="isUploading"
                   />
                 </label>
-                <p v-if="uploadError" class="text-red-400 text-xs">{{ uploadError }}</p>
+                <p v-if="uploadError" class="text-xs font-medium text-swiss-crimson">{{ uploadError }}</p>
               </div>
             </div>
           </div>
-          
-          <!-- Screenshots -->
-          <div>
-            <label class="block text-sm font-medium text-slate-300 mb-2">
-              Screenshots Carousel
-              <span class="text-slate-500 font-normal ml-1">({{ formData.screenshots?.length || 0 }})</span>
-            </label>
-            
-            <!-- Screenshots Grid -->
-            <div v-if="formData.screenshots?.length > 0" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 sm:gap-3 mb-4">
-              <div 
-                v-for="(ss, idx) in formData.screenshots" 
+
+          <!-- Screenshots Carousel -->
+          <div class="pt-5 border-t border-swiss-ink/15">
+            <div class="flex items-center justify-between mb-3">
+              <label class="text-sm font-semibold text-swiss-ink">Screenshots Carousel</label>
+              <span class="font-mono text-xs text-swiss-muted tabular-nums">
+                {{ formData.screenshots?.length || 0 }} file
+              </span>
+            </div>
+
+            <!-- Existing Screenshots Grid -->
+            <div
+              v-if="formData.screenshots?.length > 0"
+              class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 mb-4"
+            >
+              <div
+                v-for="(ss, idx) in formData.screenshots"
                 :key="idx"
-                class="relative group aspect-video bg-dark-800 rounded-lg overflow-hidden border border-dark-700"
+                class="relative aspect-video bg-swiss-ink border border-swiss-ink/20 overflow-hidden"
               >
                 <img :src="ss.url" :alt="ss.caption" class="w-full h-full object-cover" />
-                <div class="absolute inset-0 bg-dark-950/70 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                  <button type="button" @click="removeScreenshot(idx)" class="p-1.5 bg-red-500 rounded-full">
-                    <Trash2 class="w-3 h-3 text-white" />
-                  </button>
-                </div>
-                <div class="absolute bottom-0 inset-x-0 bg-dark-950/80 px-1 py-0.5 text-[10px] text-center truncate">
+                <button
+                  type="button"
+                  @click="removeScreenshot(idx)"
+                  :aria-label="`Hapus screenshot ${ss.caption}`"
+                  class="absolute top-1.5 right-1.5 w-7 h-7 rounded-[2px] bg-swiss-crimson hover:bg-swiss-ink text-white flex items-center justify-center transition-colors"
+                >
+                  <Trash2 class="w-3.5 h-3.5" />
+                </button>
+                <div class="absolute bottom-0 inset-x-0 bg-swiss-ink/85 px-2 py-1 text-[11px] font-mono text-white truncate">
                   {{ ss.caption }}
                 </div>
               </div>
             </div>
-            
-            <!-- Add Screenshot -->
-            <div class="bg-dark-800/50 border border-dark-700 rounded-xl p-3 sm:p-4 space-y-3 overflow-hidden">
-              <p class="text-sm text-slate-400">Tambah screenshot baru:</p>
-              
-              <!-- Step 1: Caption (always visible) -->
+
+            <!-- Add Screenshot Box -->
+            <div class="bg-swiss-paper border border-swiss-ink/15 p-4 space-y-3">
+              <p class="font-mono text-[11px] uppercase tracking-[0.08em] text-swiss-muted">
+                Tambah Screenshot Baru
+              </p>
+
               <div>
-                <label class="block text-xs font-medium text-slate-400 mb-1.5">Caption</label>
+                <label class="block text-xs font-semibold text-swiss-body mb-1.5">Caption</label>
                 <input
                   v-model="screenshotCaptionInput"
                   type="text"
-                  class="w-full px-3 py-2.5 bg-dark-800 border border-dark-700 rounded-lg text-white text-sm placeholder-slate-500 focus:outline-none focus:border-primary"
-                  placeholder="Contoh: Home Screen, Login Page"
+                  class="swiss-input"
+                  placeholder="Contoh: Halaman Dashboard, Tampilan Mobile"
                 />
               </div>
-              
-              <!-- Step 2: Image Source Options -->
-              <div class="space-y-3">
-                <!-- Option 1: URL -->
-                <div class="space-y-1.5">
-                  <label class="block text-xs font-medium text-slate-400">Opsi 1: Link URL</label>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-swiss-body mb-1.5">Opsi 1: Link URL</label>
                   <div class="flex gap-2">
                     <input
                       v-model="screenshotUrlInput"
                       type="url"
-                      class="flex-1 min-w-0 px-3 py-2.5 bg-dark-800 border border-dark-700 rounded-lg text-white text-sm placeholder-slate-500 focus:outline-none focus:border-primary"
+                      class="swiss-input flex-1 min-w-0 font-mono text-xs"
                       placeholder="https://..."
                     />
-                    <button 
-                      type="button" 
-                      @click="addScreenshot" 
-                      class="flex-shrink-0 px-3 sm:px-4 py-2.5 bg-dark-700 hover:bg-dark-600 rounded-lg transition-colors"
-                      title="Tambah dari URL"
+                    <button
+                      type="button"
+                      @click="addScreenshot"
+                      aria-label="Tambah screenshot dari URL"
+                      class="min-w-[44px] min-h-[44px] rounded-[2px] bg-swiss-ink hover:bg-swiss-crimson text-white flex items-center justify-center transition-colors shrink-0"
                     >
-                      <Plus class="w-5 h-5 text-white" />
+                      <Plus class="w-4 h-4" />
                     </button>
                   </div>
                 </div>
-                
-                <!-- Option 2: Upload -->
-                <div class="space-y-1.5">
-                  <label class="block text-xs font-medium text-slate-400">Opsi 2: Upload File</label>
-                  <label class="flex items-center justify-center gap-2 w-full px-4 py-2.5 bg-primary/20 hover:bg-primary/30 text-primary border border-primary/30 rounded-lg cursor-pointer transition-colors">
+
+                <div>
+                  <label class="block text-xs font-semibold text-swiss-body mb-1.5">Opsi 2: Upload File</label>
+                  <label
+                    class="min-h-[44px] px-4 py-2 flex items-center justify-center gap-2 w-full bg-swiss-ground hover:bg-swiss-ink hover:text-white text-swiss-ink border border-swiss-ink/30 rounded-[2px] text-sm font-semibold cursor-pointer transition-colors"
+                    :class="{ 'opacity-50 pointer-events-none': isUploadingScreenshot }"
+                  >
                     <Loader2 v-if="isUploadingScreenshot" class="w-4 h-4 animate-spin" />
                     <Upload v-else class="w-4 h-4" />
-                    <span class="font-medium text-sm">{{ isUploadingScreenshot ? 'Uploading...' : 'Pilih File' }}</span>
-                    <input type="file" accept="image/*" class="hidden" @change="uploadScreenshot" :disabled="isUploadingScreenshot" />
+                    <span>{{ isUploadingScreenshot ? 'Mengunggah...' : 'Pilih File' }}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      class="hidden"
+                      @change="uploadScreenshot"
+                      :disabled="isUploadingScreenshot"
+                    />
                   </label>
                 </div>
               </div>
-              
-              <p v-if="screenshotError" class="text-red-400 text-xs">{{ screenshotError }}</p>
+
+              <p v-if="screenshotError" class="text-xs font-medium text-swiss-crimson">{{ screenshotError }}</p>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- Tech Stack Card -->
-      <div class="bg-dark-900 border border-dark-800 rounded-xl sm:rounded-2xl p-4 sm:p-8">
-        <h2 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
-          <div class="w-8 h-8 rounded-lg bg-yellow-500/20 flex items-center justify-center">
-            <span class="text-yellow-400 font-bold">3</span>
-          </div>
-          Tech Stack & Styling
+      <!-- 03. Tech Stack & Metadata -->
+      <section class="border border-swiss-ink/20 border-t-2 border-t-swiss-ink bg-swiss-ground p-5 sm:p-7">
+        <h2 class="flex items-center gap-3 pb-4 mb-6 border-b border-swiss-ink/15 font-display text-lg font-bold tracking-[-0.02em] text-swiss-ink">
+          <span class="font-mono text-xs font-bold text-swiss-crimson tabular-nums">03</span>
+          <span>Tech Stack &amp; Tautan</span>
         </h2>
-        
+
         <div class="space-y-6">
           <!-- Tech Stack -->
           <div>
-            <label class="block text-sm font-medium text-slate-300 mb-2">Tech Stack</label>
+            <label class="block text-sm font-semibold text-swiss-ink mb-2">Tech Stack</label>
             <div class="flex gap-2 mb-3">
               <input
                 v-model="techInput"
                 type="text"
                 @keydown.enter.prevent="addTech"
-                class="flex-1 min-w-0 px-4 py-2.5 bg-dark-800 border border-dark-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-primary"
-                placeholder="React, Laravel, Flutter..."
+                class="swiss-input flex-1 min-w-0"
+                placeholder="Vue 3, Laravel, Flutter, Tailwind CSS..."
               />
-              <button type="button" @click="addTech" class="flex-shrink-0 px-3 sm:px-4 bg-dark-700 hover:bg-dark-600 rounded-lg transition-colors">
-                <Plus class="w-5 h-5 text-white" />
+              <button
+                type="button"
+                @click="addTech"
+                aria-label="Tambah tech stack"
+                class="min-w-[44px] min-h-[44px] px-4 rounded-[2px] bg-swiss-ink hover:bg-swiss-crimson text-white inline-flex items-center gap-1.5 text-sm font-semibold transition-colors shrink-0"
+              >
+                <Plus class="w-4 h-4" />
+                <span class="hidden sm:inline">Tambah</span>
               </button>
             </div>
-            <div class="flex flex-wrap gap-2">
-              <span 
-                v-for="tech in formData.tech" 
+
+            <div v-if="formData.tech.length > 0" class="flex flex-wrap gap-2">
+              <span
+                v-for="tech in formData.tech"
                 :key="tech"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary/20 border border-primary/30 text-primary rounded-full text-sm font-medium"
+                class="inline-flex items-center gap-2 px-2.5 py-1.5 bg-swiss-paper border border-swiss-ink/25 rounded-[2px] font-mono text-xs font-medium text-swiss-ink"
               >
-                {{ tech }}
-                <button type="button" @click="removeTech(tech)" class="hover:text-red-400 transition-colors">
+                <span>{{ tech }}</span>
+                <button
+                  type="button"
+                  @click="removeTech(tech)"
+                  :aria-label="`Hapus ${tech}`"
+                  class="text-swiss-muted hover:text-swiss-crimson transition-colors"
+                >
                   <X class="w-3.5 h-3.5" />
                 </button>
               </span>
             </div>
           </div>
-          
-          <!-- Gradient & Icon -->
+
+          <!-- Accent Plate & Icon -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label class="block text-sm font-medium text-slate-300 mb-2">Gradient Background</label>
-              <div class="grid grid-cols-3 gap-2">
+              <label class="block text-sm font-semibold text-swiss-ink mb-2">Warna Fallback Kartu</label>
+              <div class="grid grid-cols-6 gap-2">
                 <button
                   v-for="grad in gradients"
                   :key="grad.value"
                   type="button"
                   @click="formData.bg_gradient = grad.value"
-                  class="h-12 rounded-lg border-2 transition-all"
-                  :class="[
-                    grad.preview,
-                    formData.bg_gradient === grad.value ? 'border-white scale-105' : 'border-transparent opacity-70 hover:opacity-100'
-                  ]"
                   :title="grad.label"
-                ></button>
+                  :aria-label="grad.label"
+                  class="h-11 rounded-[2px] border flex items-center justify-center transition-transform"
+                  :class="formData.bg_gradient === grad.value ? 'border-swiss-ink ring-2 ring-swiss-ink ring-offset-2' : 'border-swiss-ink/20 hover:scale-105'"
+                  :style="{ backgroundColor: grad.swatch }"
+                >
+                  <Check v-if="formData.bg_gradient === grad.value" class="w-4 h-4 text-white" />
+                </button>
               </div>
             </div>
+
             <div>
-              <label class="block text-sm font-medium text-slate-300 mb-2">Icon</label>
-              <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+              <label class="block text-sm font-semibold text-swiss-ink mb-2">Ikon Disiplin</label>
+              <div class="grid grid-cols-6 gap-2">
                 <button
                   v-for="ic in icons"
                   :key="ic.value"
                   type="button"
                   @click="formData.icon = ic.value"
-                  class="h-12 flex items-center justify-center rounded-lg border-2 transition-all"
-                  :class="formData.icon === ic.value ? 'border-primary bg-primary/20' : 'border-dark-700 bg-dark-800 hover:border-dark-600'"
                   :title="ic.label"
+                  :aria-label="ic.label"
+                  class="h-11 rounded-[2px] border flex items-center justify-center transition-colors"
+                  :class="
+                    formData.icon === ic.value
+                      ? 'bg-swiss-ink text-white border-swiss-ink'
+                      : 'bg-swiss-ground text-swiss-body border-swiss-ink/25 hover:border-swiss-ink hover:text-swiss-ink'
+                  "
                 >
-                  <component :is="ic.icon" class="w-5 h-5" :class="formData.icon === ic.value ? 'text-primary' : 'text-slate-400'" />
+                  <component :is="ic.icon" class="w-4 h-4" />
                 </button>
               </div>
             </div>
           </div>
-          
-          <!-- Stars & Collab -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+          <!-- Stars & Collaboration -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
             <div>
-              <label class="block text-sm font-medium text-slate-300 mb-2">Stars</label>
+              <label for="project-stars" class="block text-sm font-semibold text-swiss-ink mb-2">GitHub Stars</label>
               <input
+                id="project-stars"
                 v-model.number="formData.stars"
                 type="number"
                 min="0"
-                class="w-full px-4 py-3 bg-dark-800 border border-dark-700 rounded-xl text-white focus:outline-none focus:border-primary"
+                class="swiss-input font-mono tabular-nums"
               />
             </div>
-            <div class="flex items-center">
-              <label class="flex items-center gap-3 cursor-pointer">
-                <input
-                  v-model="formData.collab_open"
-                  type="checkbox"
-                  class="w-5 h-5 rounded border-dark-600 bg-dark-800 text-primary focus:ring-primary focus:ring-offset-0"
-                />
-                <span class="text-slate-300">Open for Collaboration</span>
-              </label>
-            </div>
+            <label class="min-h-[44px] px-4 py-2.5 border border-swiss-ink/25 rounded-[2px] bg-swiss-paper/60 flex items-center gap-3 cursor-pointer hover:border-swiss-ink transition-colors">
+              <input
+                v-model="formData.collab_open"
+                type="checkbox"
+                class="w-4 h-4 accent-[#d6192a] rounded-[2px]"
+              />
+              <span class="text-sm font-semibold text-swiss-ink">Buka untuk Kolaborasi (Open Collab)</span>
+            </label>
           </div>
-          
+
           <!-- URLs -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label class="block text-sm font-medium text-slate-300 mb-2">GitHub URL</label>
+              <label for="project-github" class="block text-sm font-semibold text-swiss-ink mb-2">GitHub URL</label>
               <input
+                id="project-github"
                 v-model="formData.github_url"
                 type="url"
-                class="w-full px-4 py-3 bg-dark-800 border border-dark-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-primary"
-                placeholder="https://github.com/..."
+                class="swiss-input font-mono text-xs"
+                placeholder="https://github.com/smartonesda/..."
               />
             </div>
             <div>
-              <label class="block text-sm font-medium text-slate-300 mb-2">Demo URL</label>
+              <label for="project-demo" class="block text-sm font-semibold text-swiss-ink mb-2">Demo URL</label>
               <input
+                id="project-demo"
                 v-model="formData.demo_url"
                 type="url"
-                class="w-full px-4 py-3 bg-dark-800 border border-dark-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-primary"
+                class="swiss-input font-mono text-xs"
                 placeholder="https://demo.example.com"
               />
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- Story & Team Card (Step 4) -->
-      <div class="bg-dark-900 border border-dark-800 rounded-xl sm:rounded-2xl p-4 sm:p-8">
-        <h2 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
-          <div class="w-8 h-8 rounded-lg bg-purple-500/20 flex items-center justify-center">
-            <span class="text-purple-400 font-bold">4</span>
-          </div>
-          Story & Tim Pengembang
+      <!-- 04. Story & Team -->
+      <section class="border border-swiss-ink/20 border-t-2 border-t-swiss-ink bg-swiss-ground p-5 sm:p-7">
+        <h2 class="flex items-center gap-3 pb-4 mb-6 border-b border-swiss-ink/15 font-display text-lg font-bold tracking-[-0.02em] text-swiss-ink">
+          <span class="font-mono text-xs font-bold text-swiss-crimson tabular-nums">04</span>
+          <span>Cerita Proyek &amp; Tim Pengembang</span>
         </h2>
-        
+
         <div class="space-y-6">
-          <!-- Story - Problem/Solution/Impact -->
+          <!-- Story Columns -->
           <div>
-            <label class="block text-sm font-medium text-slate-300 mb-3">Cerita Project (Problem → Solution → Impact)</label>
+            <p class="text-sm font-semibold text-swiss-ink mb-3">
+              Alur Pengembangan (Masalah → Solusi → Dampak)
+            </p>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label class="block text-xs text-red-400 mb-1.5 font-medium">🎯 Masalah</label>
+                <label class="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.08em] text-swiss-crimson font-semibold mb-1.5">
+                  <span>01</span>
+                  <span>Masalah</span>
+                </label>
                 <textarea
                   v-model="formData.story.problem"
                   rows="4"
-                  class="w-full px-3 py-2.5 bg-dark-800 border border-dark-700 rounded-lg text-white text-sm placeholder-slate-500 focus:outline-none focus:border-red-400 resize-none"
+                  class="swiss-textarea text-sm"
                   placeholder="Apa masalah yang ingin diselesaikan?"
                 ></textarea>
               </div>
               <div>
-                <label class="block text-xs text-blue-400 mb-1.5 font-medium">💡 Solusi</label>
+                <label class="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.08em] text-swiss-ink font-semibold mb-1.5">
+                  <span>02</span>
+                  <span>Solusi</span>
+                </label>
                 <textarea
                   v-model="formData.story.solution"
                   rows="4"
-                  class="w-full px-3 py-2.5 bg-dark-800 border border-dark-700 rounded-lg text-white text-sm placeholder-slate-500 focus:outline-none focus:border-blue-400 resize-none"
-                  placeholder="Bagaimana project ini menyelesaikannya?"
+                  class="swiss-textarea text-sm"
+                  placeholder="Bagaimana proyek ini menyelesaikannya?"
                 ></textarea>
               </div>
               <div>
-                <label class="block text-xs text-green-400 mb-1.5 font-medium">📈 Dampak</label>
+                <label class="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.08em] text-swiss-teal font-semibold mb-1.5">
+                  <span>03</span>
+                  <span>Dampak</span>
+                </label>
                 <textarea
                   v-model="formData.story.impact"
                   rows="4"
-                  class="w-full px-3 py-2.5 bg-dark-800 border border-dark-700 rounded-lg text-white text-sm placeholder-slate-500 focus:outline-none focus:border-green-400 resize-none"
-                  placeholder="Apa hasil/dampak positifnya?"
+                  class="swiss-textarea text-sm"
+                  placeholder="Apa hasil atau manfaat nyatanya?"
                 ></textarea>
               </div>
             </div>
           </div>
-          
+
           <!-- Team Members -->
-          <div>
-            <label class="block text-sm font-medium text-slate-300 mb-2">
-              Tim Pengembang
-              <span class="text-slate-500 font-normal ml-1">({{ formData.team?.length || 0 }} anggota)</span>
-            </label>
-            
-            <!-- Team Grid -->
-            <div v-if="formData.team?.length > 0" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 sm:gap-3 mb-4">
-              <div 
-                v-for="(member, idx) in formData.team" 
+          <div class="pt-5 border-t border-swiss-ink/15">
+            <div class="flex items-center justify-between mb-3">
+              <label class="text-sm font-semibold text-swiss-ink">Tim Pengembang</label>
+              <span class="font-mono text-xs text-swiss-muted tabular-nums">
+                {{ formData.team?.length || 0 }} anggota
+              </span>
+            </div>
+
+            <div
+              v-if="formData.team?.length > 0"
+              class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 mb-4"
+            >
+              <div
+                v-for="(member, idx) in formData.team"
                 :key="idx"
-                class="relative group bg-dark-800 border border-dark-700 rounded-lg p-2 sm:p-3 text-center"
+                class="bg-swiss-paper border border-swiss-ink/15 p-3 flex items-center justify-between gap-3"
               >
-                <div class="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-1.5 sm:mb-2 rounded-full bg-gradient-to-br from-primary to-primary-glow flex items-center justify-center text-white font-bold text-sm sm:text-lg">
-                  {{ member.name.charAt(0).toUpperCase() }}
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-9 h-9 bg-swiss-ink text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">
+                    {{ member.name.charAt(0).toUpperCase() }}
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-sm font-semibold text-swiss-ink truncate">{{ member.name }}</p>
+                    <p class="font-mono text-[11px] text-swiss-muted truncate">{{ member.role }}</p>
+                  </div>
                 </div>
-                <p class="text-xs sm:text-sm text-white font-medium truncate">{{ member.name }}</p>
-                <p class="text-[10px] sm:text-xs text-slate-400 truncate">{{ member.role }}</p>
                 <button
                   type="button"
                   @click="removeTeamMember(idx)"
-                  class="absolute top-1 right-1 p-1 bg-red-500/20 hover:bg-red-500 text-red-400 hover:text-white rounded-full opacity-0 group-hover:opacity-100 transition-all"
+                  :aria-label="`Hapus ${member.name}`"
+                  class="w-8 h-8 rounded-[2px] border border-swiss-ink/15 bg-swiss-ground hover:bg-swiss-crimson hover:text-white hover:border-swiss-crimson text-swiss-muted flex items-center justify-center transition-colors shrink-0"
                 >
-                  <X class="w-3 h-3" />
+                  <X class="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
-            
-            <!-- Add Team Member -->
-            <div class="space-y-2">
-              <div class="flex flex-col sm:flex-row gap-2">
+
+            <div class="bg-swiss-paper border border-swiss-ink/15 p-4 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <input
                   v-model="teamNameInput"
                   type="text"
-                  class="flex-1 min-w-0 px-3 py-2.5 bg-dark-800 border border-dark-700 rounded-lg text-white text-sm placeholder-slate-500 focus:outline-none focus:border-primary"
-                  placeholder="Nama anggota..."
+                  class="swiss-input"
+                  placeholder="Nama anggota tim..."
                 />
                 <input
                   v-model="teamRoleInput"
                   type="text"
-                  class="w-full sm:w-32 px-3 py-2.5 bg-dark-800 border border-dark-700 rounded-lg text-white text-sm placeholder-slate-500 focus:outline-none focus:border-primary"
-                  placeholder="Role (opsional)"
+                  class="swiss-input"
+                  placeholder="Role (mis: Frontend, Backend)"
                 />
               </div>
-              <button 
-                type="button" 
-                @click="addTeamMember" 
-                class="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-primary/20 hover:bg-primary/30 text-primary border border-primary/30 rounded-lg transition-colors"
+              <button
+                type="button"
+                @click="addTeamMember"
+                class="swiss-btn-outline w-full"
               >
                 <Plus class="w-4 h-4" />
-                <span class="font-medium text-sm">Tambah Anggota</span>
+                <span>Tambah Anggota</span>
               </button>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- Timeline Card (Step 5) -->
-      <div class="bg-dark-900 border border-dark-800 rounded-xl sm:rounded-2xl p-4 sm:p-8">
-        <h2 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
-          <div class="w-8 h-8 rounded-lg bg-cyan-500/20 flex items-center justify-center">
-            <span class="text-cyan-400 font-bold">5</span>
-          </div>
-          Perjalanan Pengembangan
+      <!-- 05. Development Timeline -->
+      <section class="border border-swiss-ink/20 border-t-2 border-t-swiss-ink bg-swiss-ground p-5 sm:p-7">
+        <h2 class="flex items-center gap-3 pb-4 mb-6 border-b border-swiss-ink/15 font-display text-lg font-bold tracking-[-0.02em] text-swiss-ink">
+          <span class="font-mono text-xs font-bold text-swiss-crimson tabular-nums">05</span>
+          <span>Perjalanan Pengembangan</span>
         </h2>
-        
+
         <div class="space-y-4">
-          <!-- Timeline Events -->
-          <div v-if="formData.timeline?.length > 0" class="space-y-3">
-            <div 
-              v-for="(event, idx) in formData.timeline" 
+          <div
+            v-if="formData.timeline?.length > 0"
+            class="border border-swiss-ink/15 divide-y divide-swiss-ink/15"
+          >
+            <div
+              v-for="(event, idx) in formData.timeline"
               :key="idx"
-              class="relative flex gap-3 sm:gap-4 bg-dark-800 border border-dark-700 rounded-lg p-3 sm:p-4 group"
+              class="p-4 bg-swiss-ground flex items-start justify-between gap-4"
             >
-              <div class="flex-shrink-0">
-                <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white font-bold text-xs sm:text-sm">
-                  {{ idx + 1 }}
+              <div class="flex items-start gap-3.5 min-w-0">
+                <span class="font-mono text-xs font-bold text-swiss-crimson tabular-nums pt-0.5 shrink-0">
+                  {{ String(idx + 1).padStart(2, '0') }}
+                </span>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                    <span class="font-mono text-xs font-semibold text-swiss-muted">{{ event.date }}</span>
+                    <span class="text-sm font-bold text-swiss-ink">{{ event.event }}</span>
+                  </div>
+                  <p v-if="event.description" class="mt-1 text-xs text-swiss-body leading-relaxed">
+                    {{ event.description }}
+                  </p>
                 </div>
-              </div>
-              <div class="flex-1 min-w-0 overflow-hidden">
-                <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mb-1">
-                  <span class="text-xs text-cyan-400 font-medium">{{ event.date }}</span>
-                  <span class="text-white font-medium text-sm sm:text-base truncate">{{ event.event }}</span>
-                </div>
-                <p v-if="event.description" class="text-xs sm:text-sm text-slate-400 line-clamp-2">{{ event.description }}</p>
               </div>
               <button
                 type="button"
                 @click="removeTimelineEvent(idx)"
-                class="absolute top-2 right-2 p-1 bg-red-500/20 hover:bg-red-500 text-red-400 hover:text-white rounded-full opacity-0 group-hover:opacity-100 transition-all"
+                :aria-label="`Hapus event ${event.event}`"
+                class="w-8 h-8 rounded-[2px] border border-swiss-ink/15 bg-swiss-paper hover:bg-swiss-crimson hover:text-white hover:border-swiss-crimson text-swiss-muted flex items-center justify-center transition-colors shrink-0"
               >
-                <X class="w-3 h-3" />
+                <X class="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
-          
-          <!-- Add Timeline Event -->
-          <div class="space-y-2">
-            <div class="flex flex-col sm:flex-row gap-2">
+
+          <div class="bg-swiss-paper border border-swiss-ink/15 p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row gap-3">
               <input
                 v-model="timelineDateInput"
                 type="text"
-                class="w-full sm:w-28 px-3 py-2.5 bg-dark-800 border border-dark-700 rounded-lg text-white text-sm placeholder-slate-500 focus:outline-none focus:border-primary"
-                placeholder="Okt 2024"
+                class="swiss-input w-full sm:w-36 font-mono text-xs"
+                placeholder="Okt 2025"
               />
               <input
                 v-model="timelineEventInput"
                 type="text"
-                class="flex-1 min-w-0 px-3 py-2.5 bg-dark-800 border border-dark-700 rounded-lg text-white text-sm placeholder-slate-500 focus:outline-none focus:border-primary"
-                placeholder="Event (mis: Development)"
+                class="swiss-input flex-1 min-w-0"
+                placeholder="Nama milestone (mis: Rilis Versi 1.0)"
               />
             </div>
             <input
               v-model="timelineDescInput"
               type="text"
-              class="w-full px-3 py-2.5 bg-dark-800 border border-dark-700 rounded-lg text-white text-sm placeholder-slate-500 focus:outline-none focus:border-primary"
-              placeholder="Deskripsi (opsional)"
+              class="swiss-input"
+              placeholder="Catatan singkat (opsional)"
             />
-            <button 
-              type="button" 
-              @click="addTimelineEvent" 
-              class="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-400 border border-cyan-500/30 rounded-lg transition-colors"
+            <button
+              type="button"
+              @click="addTimelineEvent"
+              class="swiss-btn-outline w-full"
             >
               <Plus class="w-4 h-4" />
-              <span class="font-medium text-sm">Tambah Event</span>
+              <span>Tambah Milestone</span>
             </button>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- Login Credentials Card (Step 6) -->
-      <div class="bg-dark-900 border border-dark-800 rounded-xl sm:rounded-2xl p-4 sm:p-8">
-        <h2 class="text-xl font-bold text-white mb-2 flex items-center gap-2">
-          <div class="w-8 h-8 rounded-lg bg-amber-500/20 flex items-center justify-center">
-            <span class="text-amber-400 font-bold">6</span>
-          </div>
-          Demo Login Credentials
-        </h2>
-        <p class="text-slate-500 text-sm mb-6 ml-10">
-          Opsional — isi jika demo live membutuhkan login. Akan tampil di halaman detail project.
-        </p>
+      <!-- 06. Demo Login Credentials -->
+      <section class="border border-swiss-ink/20 border-t-2 border-t-swiss-ink bg-swiss-ground p-5 sm:p-7">
+        <div class="pb-4 mb-6 border-b border-swiss-ink/15">
+          <h2 class="flex items-center gap-3 font-display text-lg font-bold tracking-[-0.02em] text-swiss-ink">
+            <span class="font-mono text-xs font-bold text-swiss-crimson tabular-nums">06</span>
+            <span>Kredensial Demo Login</span>
+          </h2>
+          <p class="mt-1 text-xs text-swiss-muted">
+            Opsional — isi jika demo aplikasi membutuhkan akun uji coba. Akan ditampilkan di halaman detail proyek.
+          </p>
+        </div>
 
         <div class="space-y-4">
-          <!-- Credentials List -->
           <div v-if="formData.login_credentials?.length > 0" class="space-y-3">
             <div
               v-for="(cred, idx) in formData.login_credentials"
               :key="idx"
-              class="relative group flex flex-col gap-2 bg-dark-800 border border-amber-900/30 rounded-xl p-4"
+              class="border border-swiss-ink/20 border-l-[3px] border-l-swiss-ink bg-swiss-paper/60 p-4 space-y-2.5"
             >
-              <!-- Label Badge -->
-              <div class="flex items-center justify-between">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-500/15 border border-amber-500/30 text-amber-400 rounded-full text-xs font-bold uppercase tracking-wide">
-                  <KeyRound class="w-3 h-3" />
+              <div class="flex items-center justify-between gap-3">
+                <span class="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-[0.08em] text-swiss-ink">
+                  <KeyRound class="w-3.5 h-3.5 text-swiss-crimson" />
                   {{ cred.label }}
                 </span>
                 <button
                   type="button"
                   @click="removeCredential(idx)"
-                  class="p-1.5 bg-red-500/20 hover:bg-red-500 text-red-400 hover:text-white rounded-full opacity-0 group-hover:opacity-100 transition-all"
+                  :aria-label="`Hapus kredensial ${cred.label}`"
+                  class="w-8 h-8 rounded-[2px] border border-swiss-ink/15 bg-swiss-ground hover:bg-swiss-crimson hover:text-white hover:border-swiss-crimson text-swiss-muted flex items-center justify-center transition-colors"
                 >
                   <X class="w-3.5 h-3.5" />
                 </button>
               </div>
-              <!-- Username -->
-              <div class="flex items-center gap-2">
-                <span class="text-xs text-slate-500 w-20 shrink-0">Username</span>
-                <code class="flex-1 text-sm text-slate-200 font-mono bg-dark-900/60 px-2.5 py-1 rounded-lg truncate">
-                  {{ cred.username }}
-                </code>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <div class="flex items-center gap-2 bg-swiss-ground border border-swiss-ink/15 px-3 py-2">
+                  <span class="font-mono uppercase text-[11px] text-swiss-muted shrink-0">User</span>
+                  <code class="font-mono text-swiss-ink truncate">{{ cred.username }}</code>
+                </div>
+                <div class="flex items-center gap-2 bg-swiss-ground border border-swiss-ink/15 px-3 py-2">
+                  <span class="font-mono uppercase text-[11px] text-swiss-muted shrink-0">Pass</span>
+                  <code class="font-mono text-swiss-ink truncate">{{ cred.password }}</code>
+                </div>
               </div>
-              <!-- Password -->
-              <div class="flex items-center gap-2">
-                <span class="text-xs text-slate-500 w-20 shrink-0">Password</span>
-                <code class="flex-1 text-sm text-slate-200 font-mono bg-dark-900/60 px-2.5 py-1 rounded-lg truncate">
-                  {{ cred.password }}
-                </code>
-              </div>
-              <!-- Note -->
-              <p v-if="cred.note" class="text-xs text-slate-400 italic mt-1">📝 {{ cred.note }}</p>
+
+              <p v-if="cred.note" class="text-xs text-swiss-body">
+                Catatan: {{ cred.note }}
+              </p>
             </div>
           </div>
 
-          <!-- Empty state -->
           <div
             v-else
-            class="flex flex-col items-center justify-center py-8 border-2 border-dashed border-dark-700 rounded-xl text-slate-500"
+            class="border border-dashed border-swiss-ink/25 bg-swiss-paper/40 py-7 px-4 text-center text-swiss-muted"
           >
-            <KeyRound class="w-10 h-10 mb-2 opacity-30" />
-            <p class="text-sm">Belum ada kredensial demo</p>
+            <KeyRound class="w-6 h-6 mx-auto mb-2 opacity-50" />
+            <p class="text-xs font-medium">Belum ada akun demo yang ditambahkan.</p>
           </div>
 
           <!-- Add Credential Form -->
-          <div class="bg-dark-800/50 border border-dark-700 rounded-xl p-4 space-y-3">
-            <p class="text-sm font-medium text-slate-300">Tambah kredensial baru:</p>
+          <div class="bg-swiss-paper border border-swiss-ink/15 p-4 space-y-3">
+            <p class="font-mono text-[11px] uppercase tracking-[0.08em] text-swiss-muted">
+              Tambah Kredensial Baru
+            </p>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <!-- Label -->
               <div>
-                <label class="block text-xs font-medium text-slate-400 mb-1.5">Label / Role</label>
+                <label class="block text-xs font-semibold text-swiss-body mb-1.5">Label / Role</label>
                 <input
                   v-model="credLabelInput"
                   type="text"
-                  class="w-full px-3 py-2.5 bg-dark-800 border border-dark-700 rounded-lg text-white text-sm placeholder-slate-500 focus:outline-none focus:border-amber-500 transition-colors"
-                  placeholder="Admin, Guest, User..."
+                  class="swiss-input"
+                  placeholder="Admin, Guru, Siswa..."
                 />
               </div>
-              <!-- Note -->
               <div>
-                <label class="block text-xs font-medium text-slate-400 mb-1.5">Catatan (opsional)</label>
+                <label class="block text-xs font-semibold text-swiss-body mb-1.5">Catatan (opsional)</label>
                 <input
                   v-model="credNoteInput"
                   type="text"
-                  class="w-full px-3 py-2.5 bg-dark-800 border border-dark-700 rounded-lg text-white text-sm placeholder-slate-500 focus:outline-none focus:border-amber-500 transition-colors"
-                  placeholder="Akses penuh, hanya baca..."
+                  class="swiss-input"
+                  placeholder="Akses penuh, mode demo..."
                 />
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <!-- Username -->
               <div>
-                <label class="block text-xs font-medium text-slate-400 mb-1.5">Username / Email *</label>
+                <label class="block text-xs font-semibold text-swiss-body mb-1.5">Username / Email *</label>
                 <input
                   v-model="credUsernameInput"
                   type="text"
-                  class="w-full px-3 py-2.5 bg-dark-800 border border-dark-700 rounded-lg text-white text-sm placeholder-slate-500 focus:outline-none focus:border-amber-500 transition-colors"
+                  class="swiss-input font-mono text-xs"
                   placeholder="admin@demo.com"
                 />
               </div>
-              <!-- Password -->
               <div>
-                <label class="block text-xs font-medium text-slate-400 mb-1.5">Password *</label>
+                <label class="block text-xs font-semibold text-swiss-body mb-1.5">Password *</label>
                 <div class="relative">
                   <input
                     v-model="credPasswordInput"
                     :type="showCredPassword ? 'text' : 'password'"
-                    class="w-full px-3 py-2.5 pr-10 bg-dark-800 border border-dark-700 rounded-lg text-white text-sm placeholder-slate-500 focus:outline-none focus:border-amber-500 transition-colors"
+                    class="swiss-input pr-11 font-mono text-xs"
                     placeholder="password123"
                   />
                   <button
                     type="button"
                     @click="showCredPassword = !showCredPassword"
-                    class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition-colors"
+                    :aria-label="showCredPassword ? 'Sembunyikan password' : 'Tampilkan password'"
+                    class="absolute inset-y-0 right-0 px-3 flex items-center text-swiss-muted hover:text-swiss-ink transition-colors"
                   >
                     <Eye v-if="!showCredPassword" class="w-4 h-4" />
                     <EyeOff v-else class="w-4 h-4" />
@@ -1109,32 +1148,28 @@ const copyToClipboard = async (text, fieldKey) => {
               type="button"
               @click="addCredential"
               :disabled="!credUsernameInput.trim() || !credPasswordInput.trim()"
-              class="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-400 border border-amber-500/30 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              class="swiss-btn-outline w-full disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <Plus class="w-4 h-4" />
-              <span class="font-medium text-sm">Tambah Kredensial</span>
+              <span>Tambah Kredensial</span>
             </button>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- Submit Actions -->
-      <div class="flex gap-4 justify-end">
-        <button
-          type="button"
-          @click="goBack"
-          class="px-6 py-3 bg-dark-800 hover:bg-dark-700 text-slate-300 font-medium rounded-xl transition-colors"
-        >
+      <!-- Bottom Submit Strip -->
+      <div class="pt-5 border-t-2 border-swiss-ink flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-3">
+        <button type="button" @click="goBack" class="swiss-btn-outline">
           Batal
         </button>
         <button
           type="submit"
           :disabled="isSubmitting"
-          class="flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-primary to-primary-glow hover:opacity-90 text-white font-bold rounded-xl transition-all disabled:opacity-50 shadow-lg shadow-primary/25"
+          class="swiss-btn-primary disabled:opacity-50"
         >
-          <Loader2 v-if="isSubmitting" class="w-5 h-5 animate-spin" />
-          <Save v-else class="w-5 h-5" />
-          {{ isSubmitting ? 'Menyimpan...' : 'Simpan Project' }}
+          <Loader2 v-if="isSubmitting" class="w-4 h-4 animate-spin" />
+          <Save v-else class="w-4 h-4" />
+          <span>{{ isSubmitting ? 'Menyimpan...' : 'Simpan Project' }}</span>
         </button>
       </div>
     </form>
@@ -1142,30 +1177,59 @@ const copyToClipboard = async (text, fieldKey) => {
 </template>
 
 <style scoped>
-/* Toast Animation */
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateX(100px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
+.swiss-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.625rem 0.875rem;
+  background-color: var(--color-swiss-ground);
+  border: 1px solid color-mix(in srgb, var(--color-swiss-ink) 28%, transparent);
+  border-radius: 2px;
+  font-size: 0.875rem;
+  color: var(--color-swiss-ink);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
-.animate-slideIn {
-  animation: slideIn 0.3s ease-out;
+.swiss-input::placeholder,
+.swiss-textarea::placeholder {
+  color: var(--color-swiss-muted);
+}
+
+.swiss-input:focus,
+.swiss-textarea:focus {
+  outline: none;
+  border-color: var(--color-swiss-ink);
+  box-shadow: 0 0 0 1px var(--color-swiss-ink);
+}
+
+.swiss-textarea {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  background-color: var(--color-swiss-ground);
+  border: 1px solid color-mix(in srgb, var(--color-swiss-ink) 28%, transparent);
+  border-radius: 2px;
+  font-size: 0.875rem;
+  color: var(--color-swiss-ink);
+  resize: vertical;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 30px #ffffff inset !important;
+  -webkit-text-fill-color: #0e1116 !important;
+  caret-color: #0e1116;
 }
 
 .toast-enter-active,
 .toast-leave-active {
-  transition: all 0.3s ease;
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 .toast-enter-from,
 .toast-leave-to {
   opacity: 0;
-  transform: translateX(100px);
+  transform: translateY(-8px);
 }
 </style>

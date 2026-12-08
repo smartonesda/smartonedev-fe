@@ -1,31 +1,20 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { Menu, X, Sparkles, ExternalLink, BookOpen, Layers, Trophy, Code2 } from 'lucide-vue-next'
+import { RouterLink, useRoute } from 'vue-router'
+import { Menu, X, ArrowRight, ArrowUpRight } from 'lucide-vue-next'
 
 const isScrolled = ref(false)
-const isVisible = ref(true)
 const isMobileMenuOpen = ref(false)
+const scrollProgress = ref(0)
+const activeHomeAnchor = ref('beranda')
 const route = useRoute()
-const router = useRouter()
 
-// True if on home page (/)
 const isHome = computed(() => route.path === '/')
-
-const anchorLinks = [
-  { hash: 'beranda', label: 'Beranda' },
-  { hash: 'tentang', label: 'Tentang' },
-  { hash: 'kolaborasi', label: 'Kolaborasi' },
-]
-
-const anchorHref = (hash) => (isHome.value ? `#${hash}` : `/#${hash}`)
-
-const activeSection = ref('beranda')
 const isKaryaActive = computed(() => route.path.startsWith('/karya') || route.path.startsWith('/project'))
 const isTrackerActive = computed(() => route.path === '/tracker')
 const isLearnActive = computed(() => route.path === '/learn')
+const kolaborasiHref = computed(() => (isHome.value ? '#kolaborasi' : '/#kolaborasi'))
 
-let lastScrollY = 0
 let ticking = false
 
 const handleScroll = () => {
@@ -33,35 +22,18 @@ const handleScroll = () => {
   ticking = true
   requestAnimationFrame(() => {
     const currentScrollY = Math.max(0, window.scrollY)
+    isScrolled.value = currentScrollY > 16
 
-    isScrolled.value = currentScrollY > 20
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight
+    scrollProgress.value = docHeight > 0 ? Math.min(100, Math.max(0, (currentScrollY / docHeight) * 100)) : 0
 
-    // Smart Scroll-Up to Show & Scroll-Down to Hide
-    if (isMobileMenuOpen.value) {
-      isVisible.value = true
-    } else if (currentScrollY <= 80) {
-      isVisible.value = true
-    } else if (currentScrollY > lastScrollY && currentScrollY - lastScrollY > 6) {
-      // User is scrolling DOWN -> smoothly hide navbar
-      isVisible.value = false
-    } else if (currentScrollY < lastScrollY && lastScrollY - currentScrollY > 6) {
-      // User is scrolling UP -> smoothly reveal navbar
-      isVisible.value = true
-    }
-
-    lastScrollY = currentScrollY
-
-    // Active section detection
     if (isHome.value) {
-      const sections = ['kolaborasi', 'tentang', 'beranda']
-      for (const sectionId of sections) {
-        const el = document.getElementById(sectionId)
-        if (el) {
-          const rect = el.getBoundingClientRect()
-          if (rect.top <= 240) {
-            activeSection.value = sectionId
-            break
-          }
+      const ids = ['kolaborasi', 'tentang', 'learn-preview', 'karya-preview', 'beranda']
+      for (const id of ids) {
+        const el = document.getElementById(id)
+        if (el && el.getBoundingClientRect().top <= 160) {
+          activeHomeAnchor.value = id
+          break
         }
       }
     }
@@ -72,12 +44,7 @@ const handleScroll = () => {
 
 const toggleMobileMenu = () => {
   isMobileMenuOpen.value = !isMobileMenuOpen.value
-  if (isMobileMenuOpen.value) {
-    isVisible.value = true
-    document.body.style.overflow = 'hidden'
-  } else {
-    document.body.style.overflow = ''
-  }
+  document.body.style.overflow = isMobileMenuOpen.value ? 'hidden' : ''
 }
 
 const closeMobileMenu = () => {
@@ -87,6 +54,7 @@ const closeMobileMenu = () => {
 
 onMounted(() => {
   window.addEventListener('scroll', handleScroll, { passive: true })
+  handleScroll()
 })
 
 onUnmounted(() => {
@@ -96,133 +64,124 @@ onUnmounted(() => {
 </script>
 
 <template>
+  <!-- SWISS RELEASE INDEX FIXED HEADER (All Public Routes) -->
   <header
     id="navbar"
-    class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 ease-in-out"
-    :class="[
-      isVisible ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none',
-      isScrolled
-        ? 'bg-[#0B0B0D]/90 backdrop-blur-xl shadow-lg shadow-black/30 py-3'
-        : 'bg-transparent py-5'
-    ]"
+    class="fixed top-0 inset-x-0 z-50 border-b border-swiss-ink transition-[background-color] duration-200"
+    :class="isScrolled ? 'bg-swiss-ground/95 backdrop-blur-sm' : 'bg-swiss-ground'"
   >
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-      <!-- Logo & School Brand -->
-      <a href="/" class="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg">
-        <div class="relative flex items-center justify-center">
-          <img
-            src="/assets/images/dark-removebg-preview.png"
-            alt="SmartOneDev Logo"
-            class="h-12 sm:h-18 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
-            fetchpriority="high"
-          />
-        </div>
-        <div class="hidden sm:flex flex-col">
-          <span class="text-base font-bold tracking-tight text-white flex items-center gap-1.5">
-            SmartOne<span class="text-primary font-extrabold">Dev</span>
+    <div
+      class="swiss-container flex items-center justify-between gap-3 transition-[height] duration-200"
+      :class="isScrolled ? 'h-[60px] sm:h-[64px]' : 'h-[70px] sm:h-[78px]'"
+    >
+      <!-- Crisp Emblem + Architectural Brand Lockup -->
+      <RouterLink
+        to="/"
+        class="flex items-center gap-2.5 sm:gap-3 group shrink-0 min-w-0"
+        aria-label="SmartOneDev Beranda"
+      >
+        <img
+          src="/assets/images/smartone-mark.png"
+          alt="Emblem SmartOneDev"
+          class="h-8 sm:h-10 w-8 sm:w-10 object-contain shrink-0"
+          fetchpriority="high"
+        />
+        <div class="flex flex-col min-w-0">
+          <span class="font-display font-extrabold text-[17px] sm:text-[19px] tracking-[-0.03em] text-swiss-ink leading-none">
+            SmartOneDev
           </span>
-          <span class="text-[10px] font-medium text-slate-400 -mt-1 tracking-wider uppercase">
-            SMKS Antartika 1 Sidoarjo
+          <span class="font-sans text-[9.5px] sm:text-[10.5px] font-semibold tracking-[0.06em] uppercase text-swiss-muted mt-1 leading-none truncate">
+            RPL — SMKS Antartika 1 Sidoarjo
           </span>
         </div>
-      </a>
+      </RouterLink>
 
-      <!-- Desktop Menu Items (Sleek pill container) -->
-      <nav class="hidden lg:flex items-center gap-1 bg-[#18181B]/80 backdrop-blur-md px-2 py-1.5 rounded-full border border-white/[0.08]" aria-label="Main Navigation">
-        <a
-          v-for="link in anchorLinks"
-          :key="link.hash"
-          :href="anchorHref(link.hash)"
-          class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-200"
-          :class="[
-            isHome && activeSection === link.hash
-              ? 'bg-primary/15 text-primary font-semibold border border-primary/25 shadow-sm shadow-primary/10'
-              : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
-          ]"
-        >
-          {{ link.label }}
-        </a>
+      <!-- Desktop Navigation & Utility GitHub Action -->
+      <div class="hidden lg:flex items-center gap-7">
+        <nav class="flex items-center gap-7" aria-label="Navigasi Utama">
+          <RouterLink
+            to="/karya"
+            class="text-[14px] transition-colors py-1 relative"
+            :class="isKaryaActive ? 'text-swiss-crimson font-bold' : 'text-swiss-ink font-medium hover:text-swiss-crimson'"
+          >
+            <span>Karya</span>
+            <span
+              v-if="isKaryaActive"
+              class="absolute inset-x-0 -bottom-1 h-[2px] bg-swiss-crimson"
+              aria-hidden="true"
+            ></span>
+          </RouterLink>
 
-        <div class="h-4 w-px bg-white/10 mx-1"></div>
+          <RouterLink
+            to="/learn"
+            class="text-[14px] transition-colors py-1 relative"
+            :class="isLearnActive ? 'text-swiss-crimson font-bold' : 'text-swiss-ink font-medium hover:text-swiss-crimson'"
+          >
+            <span>Learn Center</span>
+            <span
+              v-if="isLearnActive"
+              class="absolute inset-x-0 -bottom-1 h-[2px] bg-swiss-crimson"
+              aria-hidden="true"
+            ></span>
+          </RouterLink>
 
-        <RouterLink
-          to="/karya"
-          class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-200"
-          :class="[
-            isKaryaActive
-              ? 'bg-primary/15 text-primary font-semibold border border-primary/25 shadow-sm shadow-primary/10'
-              : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
-          ]"
-        >
-          Karya
-        </RouterLink>
+          <RouterLink
+            to="/tracker"
+            class="text-[14px] transition-colors py-1 relative"
+            :class="isTrackerActive ? 'text-swiss-crimson font-bold' : 'text-swiss-ink font-medium hover:text-swiss-crimson'"
+          >
+            <span>Tracker Lomba</span>
+            <span
+              v-if="isTrackerActive"
+              class="absolute inset-x-0 -bottom-1 h-[2px] bg-swiss-crimson"
+              aria-hidden="true"
+            ></span>
+          </RouterLink>
 
-        <RouterLink
-          to="/learn"
-          class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-200"
-          :class="[
-            isLearnActive
-              ? 'bg-primary/15 text-primary font-semibold border border-primary/25 shadow-sm shadow-primary/10'
-              : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
-          ]"
-        >
-          Learn
-        </RouterLink>
+          <a
+            :href="kolaborasiHref"
+            class="text-[14px] transition-colors py-1 relative"
+            :class="isHome && activeHomeAnchor === 'kolaborasi' ? 'text-swiss-crimson font-bold' : 'text-swiss-ink font-medium hover:text-swiss-crimson'"
+          >
+            <span>Kolaborasi</span>
+            <span
+              v-if="isHome && activeHomeAnchor === 'kolaborasi'"
+              class="absolute inset-x-0 -bottom-1 h-[2px] bg-swiss-crimson"
+              aria-hidden="true"
+            ></span>
+          </a>
+        </nav>
 
-        <RouterLink
-          to="/tracker"
-          class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-200"
-          :class="[
-            isTrackerActive
-              ? 'bg-primary/15 text-primary font-semibold border border-primary/25 shadow-sm shadow-primary/10'
-              : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
-          ]"
-        >
-          Tracker
-        </RouterLink>
-      </nav>
-
-      <!-- Desktop Right Action -->
-      <div class="hidden lg:flex items-center gap-3">
         <a
           href="https://github.com/smartonesda"
           target="_blank"
           rel="noopener noreferrer"
-          class="p-2 text-slate-400 hover:text-white hover:bg-[#18181B] rounded-xl border border-transparent hover:border-white/[0.08] transition-all"
-          title="GitHub Repository"
-          aria-label="GitHub Repository SmartOneDev"
+          class="swiss-btn-outline !min-h-[40px] !px-4 !text-[13px]"
         >
-          <Code2 class="w-4 h-4" />
-        </a>
-
-        <a
-          href="https://www.instagram.com/smkantartika1sda/?hl=id"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="m3-btn-primary !py-2 !px-4 !text-xs !rounded-full group"
-        >
-          <Sparkles class="w-3.5 h-3.5 transition-transform group-hover:rotate-12" />
-          <span>Gabung</span>
+          <span>GitHub</span>
+          <ArrowUpRight class="w-3.5 h-3.5" />
         </a>
       </div>
 
-      <!-- Mobile Hamburger Button -->
-      <div class="flex items-center gap-2 lg:hidden">
+      <!-- Mobile & Tablet Controls -->
+      <div class="flex items-center gap-2 lg:hidden shrink-0">
         <a
-          href="https://www.instagram.com/smkantartika1sda/?hl=id"
+          href="https://github.com/smartonesda"
           target="_blank"
           rel="noopener noreferrer"
-          class="m3-btn-primary !py-1.5 !px-3 !text-xs !rounded-full"
+          class="swiss-btn-outline !min-h-[40px] !px-3.5 !text-xs hidden sm:inline-flex"
         >
-          <Sparkles class="w-3 h-3" />
-          <span>Gabung</span>
+          <span>GitHub</span>
+          <ArrowUpRight class="w-3.5 h-3.5" />
         </a>
 
         <button
+          type="button"
           @click="toggleMobileMenu"
-          class="p-2 text-slate-300 hover:text-white rounded-xl bg-[#18181B] border border-white/[0.08] focus:outline-none focus:ring-2 focus:ring-primary"
+          class="w-11 h-11 flex items-center justify-center border border-swiss-ink bg-swiss-ground text-swiss-ink hover:bg-swiss-ink hover:text-white transition-colors cursor-pointer"
           :aria-expanded="isMobileMenuOpen"
-          aria-label="Toggle Menu Navigation"
+          aria-controls="swiss-mobile-nav"
+          aria-label="Buka menu navigasi"
         >
           <Menu v-if="!isMobileMenuOpen" class="w-5 h-5" />
           <X v-else class="w-5 h-5" />
@@ -230,110 +189,82 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <!-- Mobile Drawer Overlay & Menu -->
-    <Transition
-      enter-active-class="transition duration-200 ease-out"
-      enter-from-class="opacity-0 -translate-y-4"
-      enter-to-class="opacity-100 translate-y-0"
-      leave-active-class="transition duration-150 ease-in"
-      leave-from-class="opacity-100 translate-y-0"
-      leave-to-class="opacity-0 -translate-y-4"
+    <!-- Razor-Sharp 2px Scroll Progress Indicator on Bottom Edge -->
+    <div
+      v-if="scrollProgress > 0"
+      class="absolute left-0 bottom-[-1px] h-[2px] bg-swiss-crimson transition-[width] duration-75 pointer-events-none"
+      :style="{ width: `${scrollProgress}%` }"
+      aria-hidden="true"
+    ></div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div
+      v-if="isMobileMenuOpen"
+      id="swiss-mobile-nav"
+      class="lg:hidden bg-swiss-ground border-t border-swiss-ink border-b-2 border-b-swiss-ink max-h-[calc(100vh-64px)] overflow-y-auto"
     >
-      <div
-        v-if="isMobileMenuOpen"
-        class="lg:hidden fixed inset-x-0 top-[60px] bg-[#0B0B0D]/95 backdrop-blur-2xl shadow-2xl p-5 max-h-[calc(100vh-65px)] overflow-y-auto"
-      >
-        <div class="flex flex-col gap-1.5 mb-6">
-          <span class="text-[11px] font-bold text-slate-500 uppercase tracking-widest px-3 mb-1">
-            Navigasi
-          </span>
-          <a
-            v-for="link in anchorLinks"
-            :key="link.hash"
-            :href="anchorHref(link.hash)"
-            @click="closeMobileMenu"
-            class="flex items-center justify-between p-3 rounded-xl text-sm font-medium transition-all"
-            :class="[
-              isHome && activeSection === link.hash
-                ? 'bg-primary/15 text-primary font-semibold border border-primary/25'
-                : 'text-slate-300 hover:bg-white/[0.04] hover:text-white'
-            ]"
-          >
-            <span>{{ link.label }}</span>
-          </a>
+      <nav class="swiss-container py-4 flex flex-col" aria-label="Navigasi Mobile">
+        <RouterLink
+          to="/"
+          @click="closeMobileMenu"
+          class="min-h-[52px] flex items-center justify-between border-b border-swiss-hairline text-[15px] font-semibold transition-colors"
+          :class="isHome ? 'text-swiss-crimson' : 'text-swiss-ink hover:text-swiss-crimson'"
+        >
+          <span>Beranda</span>
+          <ArrowRight class="w-4 h-4 text-swiss-muted" />
+        </RouterLink>
+        <RouterLink
+          to="/karya"
+          @click="closeMobileMenu"
+          class="min-h-[52px] flex items-center justify-between border-b border-swiss-hairline text-[15px] font-semibold transition-colors"
+          :class="isKaryaActive ? 'text-swiss-crimson' : 'text-swiss-ink hover:text-swiss-crimson'"
+        >
+          <span>Galeri Karya</span>
+          <ArrowRight class="w-4 h-4 text-swiss-muted" />
+        </RouterLink>
+        <RouterLink
+          to="/learn"
+          @click="closeMobileMenu"
+          class="min-h-[52px] flex items-center justify-between border-b border-swiss-hairline text-[15px] font-semibold transition-colors"
+          :class="isLearnActive ? 'text-swiss-crimson' : 'text-swiss-ink hover:text-swiss-crimson'"
+        >
+          <span>Learn Center</span>
+          <ArrowRight class="w-4 h-4 text-swiss-muted" />
+        </RouterLink>
+        <RouterLink
+          to="/tracker"
+          @click="closeMobileMenu"
+          class="min-h-[52px] flex items-center justify-between border-b border-swiss-hairline text-[15px] font-semibold transition-colors"
+          :class="isTrackerActive ? 'text-swiss-crimson' : 'text-swiss-ink hover:text-swiss-crimson'"
+        >
+          <span>Tracker Lomba</span>
+          <ArrowRight class="w-4 h-4 text-swiss-muted" />
+        </RouterLink>
+        <a
+          :href="kolaborasiHref"
+          @click="closeMobileMenu"
+          class="min-h-[52px] flex items-center justify-between border-b border-swiss-hairline text-[15px] font-semibold text-swiss-ink hover:text-swiss-crimson"
+        >
+          <span>Kolaborasi &amp; GitHub</span>
+          <ArrowRight class="w-4 h-4 text-swiss-muted" />
+        </a>
 
-          <div class="h-px bg-white/[0.06] my-2"></div>
-
-          <RouterLink
-            to="/karya"
-            @click="closeMobileMenu"
-            class="flex items-center justify-between p-3 rounded-xl text-sm font-medium transition-all"
-            :class="[
-              isKaryaActive
-                ? 'bg-primary/15 text-primary font-semibold border border-primary/25'
-                : 'text-slate-300 hover:bg-white/[0.04] hover:text-white'
-            ]"
-          >
-            <span class="flex items-center gap-2.5">
-              <Layers class="w-4 h-4 text-primary" />
-              Karya Siswa
-            </span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 pb-2">
+          <RouterLink to="/karya" @click="closeMobileMenu" class="swiss-btn-primary w-full">
+            <span>Jelajahi Karya</span>
+            <ArrowRight class="w-4 h-4" />
           </RouterLink>
-
-          <RouterLink
-            to="/learn"
-            @click="closeMobileMenu"
-            class="flex items-center justify-between p-3 rounded-xl text-sm font-medium transition-all"
-            :class="[
-              isLearnActive
-                ? 'bg-primary/15 text-primary font-semibold border border-primary/25'
-                : 'text-slate-300 hover:bg-white/[0.04] hover:text-white'
-            ]"
-          >
-            <span class="flex items-center gap-2.5">
-              <BookOpen class="w-4 h-4 text-accent-gold" />
-              Learn Center
-            </span>
-          </RouterLink>
-
-          <RouterLink
-            to="/tracker"
-            @click="closeMobileMenu"
-            class="flex items-center justify-between p-3 rounded-xl text-sm font-medium transition-all"
-            :class="[
-              isTrackerActive
-                ? 'bg-primary/15 text-primary font-semibold border border-primary/25'
-                : 'text-slate-300 hover:bg-white/[0.04] hover:text-white'
-            ]"
-          >
-            <span class="flex items-center gap-2.5">
-              <Trophy class="w-4 h-4 text-yellow-500" />
-              Tracker Lomba
-            </span>
-          </RouterLink>
-        </div>
-
-        <div class="pt-4 border-t border-white/[0.08] flex flex-col gap-3">
           <a
             href="https://github.com/smartonesda"
             target="_blank"
             rel="noopener noreferrer"
-            class="m3-btn-secondary w-full justify-center !py-2.5 text-xs"
+            class="swiss-btn-outline w-full font-mono text-xs"
           >
-            <Code2 class="w-4 h-4" />
-            <span>GitHub Repository</span>
-          </a>
-          <a
-            href="https://www.instagram.com/smkantartika1sda/?hl=id"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="m3-btn-primary w-full justify-center !py-2.5 text-xs"
-          >
-            <Sparkles class="w-4 h-4" />
-            <span>Gabung Komunitas</span>
+            <span>github.com/smartonesda</span>
+            <ArrowUpRight class="w-3.5 h-3.5" />
           </a>
         </div>
-      </div>
-    </Transition>
+      </nav>
+    </div>
   </header>
 </template>

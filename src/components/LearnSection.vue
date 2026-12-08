@@ -1,130 +1,131 @@
 <script setup>
 import { RouterLink } from 'vue-router'
-import { BookOpen, Github, Clock, Award, ArrowRight, ExternalLink, Sparkles } from 'lucide-vue-next'
+import { ArrowRight, ArrowUpRight, Clock } from 'lucide-vue-next'
 import guidebooksData from '@/modules/learn/data/guidebooks.js'
 
-const featuredGuidebooks = guidebooksData.slice(0, 2)
+const featuredGuidebooks = guidebooksData.slice(0, 4)
+
+const plateCode = (guide) => {
+  const tech = String(guide.technology || '').toLowerCase()
+  if (tech.includes('typescript')) return 'TS'
+  if (tech.includes('html')) return 'HTML5'
+  return String(guide.technology || 'DEV').slice(0, 5).toUpperCase()
+}
 </script>
 
 <template>
-  <section class="py-24 sm:py-32 relative bg-[#0B0B0D] border-t border-white/[0.06]">
-    <!-- Background Ambient Layer -->
-    <div class="absolute inset-0 pointer-events-none">
-      <div class="absolute -top-32 right-1/4 w-96 h-96 bg-accent-orange/[0.04] rounded-full blur-[140px]"></div>
-    </div>
-
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-      
-      <!-- Section Header -->
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14" data-aos="fade-up">
-        <div class="max-w-2xl">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#18181B] border border-white/[0.08] text-xs font-semibold text-accent-orange uppercase tracking-wider mb-4">
-            <BookOpen class="w-3.5 h-3.5" />
-            Learn Center
-          </div>
-          <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-tight mb-4">
-            Panduan Belajar <span class="bg-gradient-to-r from-primary to-accent-orange bg-clip-text text-transparent">Terstruktur</span>
+  <section id="learn-preview" class="bg-swiss-ground py-16 sm:py-24 lg:py-28 scroll-mt-20">
+    <div class="swiss-container">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        <!-- Left Sticky Editorial Column (4 cols) -->
+        <div class="lg:col-span-4 lg:sticky lg:top-28">
+          <h2 class="font-display font-extrabold text-[clamp(1.85rem,3.2vw,2.65rem)] tracking-[-0.03em] leading-[1.05] text-swiss-ink text-balance">
+            Learn Center &amp; Guidebook Resmi
           </h2>
-          <p class="text-base text-slate-400 leading-relaxed font-normal">
-            Kumpulan materi dan guidebook resmi yang disusun secara praktis untuk mempercepat pemahaman teknologi dari level dasar hingga siap kerja.
+
+          <p class="mt-4 text-[15.5px] leading-[1.65] text-swiss-body max-w-[38ch]">
+            Materi pembelajaran terstruktur berbahasa Indonesia yang disusun tim RPL untuk membantu siswa menguasai dasar hingga praktik produksi perangkat lunak.
           </p>
+
+          <div class="mt-7">
+            <RouterLink to="/learn" class="swiss-btn-outline">
+              <span>Lihat Semua Panduan</span>
+              <ArrowRight class="w-4 h-4" />
+            </RouterLink>
+          </div>
         </div>
 
-        <RouterLink
-          to="/learn"
-          class="m3-btn-secondary shrink-0 self-start md:self-auto group"
-        >
-          <span>Lihat Semua Materi</span>
-          <ArrowRight class="w-4 h-4 transition-transform group-hover:translate-x-1" />
-        </RouterLink>
-      </div>
-
-      <!-- Featured Guidebooks Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
-        
-        <div
-          v-for="guide in featuredGuidebooks"
-          :key="guide.id"
-          data-aos="fade-up"
-          class="group bg-[#111113] border border-white/[0.08] hover:border-white/[0.18] rounded-3xl overflow-hidden shadow-xl transition-all duration-300 flex flex-col justify-between"
-        >
-          <!-- Guidebook Cover Image & Badges -->
-          <div class="relative aspect-[16/9] w-full overflow-hidden bg-[#18181B]">
-            <img
-              :src="guide.cover"
-              :alt="guide.title"
-              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-              loading="lazy"
-            />
-            
-            <div class="absolute inset-0 bg-gradient-to-t from-[#111113] via-transparent to-black/20"></div>
-
-            <div class="absolute top-4 left-4 flex items-center gap-2">
-              <span v-if="guide.featured" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-primary to-accent-orange text-white shadow-lg">
-                <Award class="w-3.5 h-3.5" />
-                Featured Guide
-              </span>
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#0B0B0D]/80 backdrop-blur-md border border-white/10 text-slate-300">
-                {{ guide.category }}
-              </span>
-            </div>
-
-            <div class="absolute bottom-4 right-4 flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono bg-[#0B0B0D]/80 backdrop-blur-md border border-white/10 text-slate-300">
-              <Clock class="w-3.5 h-3.5 text-primary" />
-              <span>{{ guide.estimatedTime }}</span>
-            </div>
-          </div>
-
-          <!-- Guidebook Content Body -->
-          <div class="p-6 sm:p-8 flex flex-col flex-1 justify-between">
-            <div>
-              <div class="flex items-center gap-2 mb-3">
-                <span class="text-xs font-mono text-primary font-semibold uppercase tracking-wider">
-                  {{ guide.technology }}
-                </span>
-                <span class="text-slate-600">•</span>
-                <span class="text-xs font-mono text-slate-400">
-                  Level: {{ guide.level }}
-                </span>
-              </div>
-
-              <h3 class="text-2xl font-extrabold text-white mb-3 group-hover:text-primary transition-colors">
-                {{ guide.title }}
-              </h3>
-
-              <p class="text-sm text-slate-400 leading-relaxed mb-6">
-                {{ guide.description }}
-              </p>
-            </div>
-
-            <!-- Action CTAs -->
-            <div class="grid grid-cols-2 gap-3 pt-6 border-t border-white/[0.08]">
+        <!-- Right Publication Ledger (8 cols) -->
+        <div class="lg:col-span-8 border-t-2 border-swiss-ink divide-y divide-swiss-ink/25">
+          <article
+            v-for="(guide, idx) in featuredGuidebooks"
+            :key="guide.id"
+            class="py-7 sm:py-8 grid grid-cols-1 sm:grid-cols-12 gap-6 items-start group"
+          >
+            <!-- Unified Swiss Monograph Book-Jacket Plate (4 cols) -->
+            <div class="sm:col-span-5 lg:col-span-4">
               <a
                 :href="guide.url"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="m3-btn-primary !py-2.5 text-xs font-semibold justify-center"
+                class="block border border-swiss-ink bg-swiss-ink text-white aspect-[16/10] p-4 sm:p-5 flex flex-col justify-between transition-colors group-hover:border-swiss-crimson"
               >
-                <BookOpen class="w-3.5 h-3.5" />
-                <span>Mulai Belajar</span>
-              </a>
+                <div class="flex items-center justify-between gap-2 border-b border-white/15 pb-2.5">
+                  <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-swiss-dark-ink tabular-nums">
+                    SERI {{ String(idx + 1).padStart(2, '0') }} · SMARTONEDEV
+                  </span>
+                  <span
+                    class="w-2.5 h-2.5 shrink-0"
+                    :class="idx === 0 ? 'bg-swiss-crimson' : 'bg-white'"
+                    aria-hidden="true"
+                  ></span>
+                </div>
 
-              <a
-                :href="guide.repository"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="m3-btn-secondary !py-2.5 text-xs font-semibold justify-center"
-              >
-                <Github class="w-3.5 h-3.5" />
-                <span>Repository</span>
+                <div class="pt-3">
+                  <div class="font-display font-black text-[28px] sm:text-[32px] tracking-[-0.04em] leading-none text-white">
+                    {{ plateCode(guide) }}
+                  </div>
+                  <div class="mt-2 flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.05em] text-swiss-dark-muted">
+                    <span>{{ guide.category }}</span>
+                    <span class="tabular-nums">{{ guide.estimatedTime }}</span>
+                  </div>
+                </div>
               </a>
             </div>
 
-          </div>
+            <!-- Publication Entry Details (8 cols — Title Leads, Metadata Below) -->
+            <div class="sm:col-span-7 lg:col-span-8 flex flex-col justify-between gap-3.5">
+              <div>
+                <h3 class="font-display font-extrabold text-[22px] sm:text-[25px] tracking-[-0.02em] leading-[1.15] text-swiss-ink group-hover:text-swiss-crimson transition-colors flex items-baseline gap-2.5">
+                  <span class="font-mono text-sm font-bold text-swiss-crimson tabular-nums shrink-0">
+                    {{ String(idx + 1).padStart(2, '0') }} /
+                  </span>
+                  <a :href="guide.url" target="_blank" rel="noopener noreferrer">
+                    {{ guide.title }}
+                  </a>
+                </h3>
+
+                <div class="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11.5px] font-medium uppercase tracking-[0.05em] text-swiss-muted">
+                  <span class="text-swiss-ink font-semibold">{{ guide.technology }}</span>
+                  <span>·</span>
+                  <span>{{ guide.level }}</span>
+                  <span>·</span>
+                  <span class="inline-flex items-center gap-1 tabular-nums">
+                    <Clock class="w-3 h-3" />
+                    {{ guide.estimatedTime }}
+                  </span>
+                </div>
+
+                <p class="mt-3 text-[14.5px] sm:text-[15px] leading-[1.6] text-swiss-body max-w-[56ch]">
+                  {{ guide.description }}
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-6 pt-1">
+                <a
+                  :href="guide.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 text-sm font-bold text-swiss-ink hover:text-swiss-crimson transition-colors"
+                >
+                  <span>Mulai Belajar</span>
+                  <ArrowUpRight class="w-4 h-4" />
+                </a>
+
+                <a
+                  :href="guide.repository"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 text-sm font-medium text-swiss-muted hover:text-swiss-ink underline decoration-swiss-hairline hover:decoration-swiss-ink transition-colors"
+                >
+                  <span>Repositori GitHub</span>
+                  <ArrowUpRight class="w-3.5 h-3.5" />
+                </a>
+              </div>
+            </div>
+          </article>
         </div>
-
       </div>
-
     </div>
   </section>
 </template>

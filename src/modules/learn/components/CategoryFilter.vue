@@ -1,32 +1,40 @@
 <script setup>
-const props = defineProps({
+defineProps({
   modelValue: {
     type: String,
-    required: true
+    required: true,
   },
   categories: {
     type: Array,
-    required: true
-  }
+    required: true,
+  },
 })
 
 defineEmits(['update:modelValue'])
 </script>
 
 <template>
-  <div class="flex flex-wrap gap-2.5 items-center">
-    <button 
-      v-for="cat in categories" 
+  <div role="tablist" aria-label="Filter kategori guidebook" class="flex flex-wrap gap-1.5 items-center">
+    <button
+      v-for="cat in categories"
       :key="cat"
+      type="button"
+      role="tab"
+      :aria-selected="modelValue === cat"
       @click="$emit('update:modelValue', cat)"
-      class="px-4 py-2 text-xs md:text-sm font-semibold rounded-full border transition-all duration-200"
-      :class="[
-        modelValue === cat 
-          ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20 scale-[1.02]' 
-          : 'bg-dark-900/60 backdrop-blur-md text-slate-400 border-dark-800 hover:border-dark-700 hover:text-slate-200'
-      ]"
+      class="relative min-h-[38px] px-3.5 font-mono text-xs font-semibold uppercase tracking-[0.04em] rounded-[2px] border transition-colors cursor-pointer"
+      :class="
+        modelValue === cat
+          ? 'bg-swiss-ink text-white border-swiss-ink'
+          : 'bg-swiss-ground text-swiss-body border-swiss-hairline hover:border-swiss-ink hover:text-swiss-ink'
+      "
     >
-      {{ cat }}
+      <span>{{ cat }}</span>
+      <span
+        v-if="modelValue === cat"
+        class="absolute inset-x-0 bottom-0 h-[2px] bg-swiss-crimson"
+        aria-hidden="true"
+      ></span>
     </button>
   </div>
 </template>

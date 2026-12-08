@@ -1,38 +1,16 @@
 <template>
-  <div class="project-card group bg-dark-800 rounded-2xl overflow-hidden border border-dark-700">
-    <!-- Thumbnail skeleton -->
-    <div class="h-56 w-full skeleton"></div>
-    
-    <div class="p-6">
-      <!-- Category badge skeleton -->
-      <div class="flex justify-between items-start mb-4">
-        <div class="skeleton h-6 w-20 rounded-full"></div>
-        <div class="skeleton h-5 w-16 rounded-full"></div>
+  <div class="bg-swiss-ground border border-swiss-hairline flex flex-col h-full animate-pulse">
+    <div class="aspect-[16/10] w-full bg-swiss-paper border-b border-swiss-hairline"></div>
+    <div class="p-5 sm:p-6 flex flex-col gap-3 flex-grow">
+      <div class="h-5 w-3/4 bg-swiss-hairline"></div>
+      <div class="h-3.5 w-1/2 bg-swiss-paper"></div>
+      <div class="space-y-2 mt-1">
+        <div class="h-3.5 w-full bg-swiss-paper"></div>
+        <div class="h-3.5 w-5/6 bg-swiss-paper"></div>
       </div>
-      
-      <!-- Title skeleton -->
-      <div class="skeleton h-7 w-3/4 rounded mb-3"></div>
-      
-      <!-- Description skeleton -->
-      <div class="space-y-2 mb-6">
-        <div class="skeleton h-4 w-full rounded"></div>
-        <div class="skeleton h-4 w-5/6 rounded"></div>
-      </div>
-      
-      <!-- Tech stack skeleton -->
-      <div class="flex flex-wrap gap-2 mb-6">
-        <div class="skeleton h-6 w-16 rounded-md"></div>
-        <div class="skeleton h-6 w-20 rounded-md"></div>
-        <div class="skeleton h-6 w-14 rounded-md"></div>
-      </div>
-      
-      <!-- Footer skeleton -->
-      <div class="flex items-center justify-between pt-4 border-t border-dark-700/50">
-        <div class="flex items-center gap-2">
-          <div class="skeleton w-7 h-7 rounded-md"></div>
-          <div class="skeleton h-4 w-24 rounded"></div>
-        </div>
-        <div class="skeleton h-6 w-12 rounded-lg"></div>
+      <div class="mt-auto pt-4 border-t border-swiss-hairline flex justify-between">
+        <div class="h-3.5 w-24 bg-swiss-hairline"></div>
+        <div class="h-3.5 w-14 bg-swiss-hairline"></div>
       </div>
     </div>
   </div>

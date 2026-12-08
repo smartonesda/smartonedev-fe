@@ -6,34 +6,38 @@ import EmptyState from './EmptyState.vue'
 defineProps({
   projects: {
     type: Array,
-    required: true
+    required: true,
   },
   isLoading: {
     type: Boolean,
-    default: false
-  }
+    default: false,
+  },
+  hasActiveFilter: {
+    type: Boolean,
+    default: false,
+  },
 })
+
+defineEmits(['reset'])
 </script>
 
 <template>
   <div class="relative">
-    <div v-if="isLoading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+    <div v-if="isLoading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       <SkeletonCard v-for="n in 6" :key="'skeleton-' + n" />
     </div>
 
     <div v-else-if="projects.length === 0">
-      <EmptyState />
+      <EmptyState :has-active-filter="hasActiveFilter" @reset="$emit('reset')" />
     </div>
 
-    <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-      <div 
-        v-for="(project, index) in projects" 
-        :key="project.id"
-        data-aos="fade-up"
-        :data-aos-delay="index * 50"
-      >
-        <ProjectCard :project="project" />
-      </div>
+    <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <ProjectCard
+        v-for="(project, index) in projects"
+        :key="project.slug || project.id"
+        :project="project"
+        :index="index"
+      />
     </div>
   </div>
 </template>

@@ -1,47 +1,61 @@
 <script setup>
-import { ref } from 'vue'
-import { FolderGit2, Code2, Layers, Award } from 'lucide-vue-next'
+defineProps({
+  totalProjects: {
+    type: Number,
+    default: 0,
+  },
+  totalCategories: {
+    type: Number,
+    default: 0,
+  },
+  openCollabCount: {
+    type: Number,
+    default: 0,
+  },
+})
 
-const stats = [
-  { id: 'project', label: 'Project', value: '120+', icon: FolderGit2, color: 'text-primary border-primary/20 bg-primary/5' },
-  { id: 'developer', label: 'Developer', value: '35', icon: Code2, color: 'text-accent-gold border-accent-gold/20 bg-accent-gold/5' },
-  { id: 'kategori', label: 'Kategori', value: '12', icon: Layers, color: 'text-purple-400 border-purple-500/20 bg-purple-500/5' },
-  { id: 'lomba', label: 'Lomba', value: '18', icon: Award, color: 'text-green-400 border-green-500/20 bg-green-500/5' }
-]
+const pad = (val) => String(Math.max(0, Number(val) || 0)).padStart(2, '0')
 </script>
 
 <template>
-  <header class="relative pt-32 pb-16 md:pt-40 md:pb-24 overflow-hidden">
-    <!-- Spotlight blur gradients -->
-    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-96 bg-gradient-to-b from-primary/10 to-transparent blur-3xl pointer-events-none -z-10" />
-    <div class="absolute -top-40 -left-40 w-96 h-96 bg-purple-500/5 blur-3xl rounded-full pointer-events-none -z-10" />
+  <header class="bg-swiss-ground border-b-2 border-swiss-ink">
+    <div class="swiss-container py-10 sm:py-14 lg:py-16">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-8 lg:gap-12 items-end text-center lg:text-left">
+        <div class="lg:col-span-7 flex flex-col items-center lg:items-start">
+          <h1 class="font-display font-black uppercase text-swiss-ink tracking-[-0.035em] leading-[0.95] text-[clamp(2.25rem,5vw,4.35rem)] text-balance">
+            Galeri Karya<br />
+            <span class="inline-block bg-swiss-crimson text-white px-2.5 sm:px-3 py-0.5 rounded-[2px] leading-[1.02] mt-1">
+              Siswa RPL.
+            </span>
+          </h1>
+        </div>
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-      <!-- Badge element -->
-      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold uppercase tracking-wider mb-6 animate-pulse-slow">
-        <FolderGit2 class="w-4 h-4" />
-        Katalog Karya Siswa
-      </div>
+        <div class="lg:col-span-5 flex flex-col items-center lg:items-start gap-6">
+          <p class="text-[15px] sm:text-[15.5px] leading-[1.62] text-swiss-body max-w-[46ch] mx-auto lg:mx-0">
+            Arsip proyek digital yang dibangun siswa jurusan Rekayasa Perangkat Lunak SMKS Antartika 1 Sidoarjo — mulai dari aplikasi web, mobile, hingga sistem IoT.
+          </p>
 
-      <h1 class="text-4xl md:text-6xl font-extrabold text-white tracking-tight mb-6">
-        Galeri Karya <span class="bg-gradient-to-r from-primary to-orange-500 bg-clip-text text-transparent">SmartOneDev</span>
-      </h1>
-      <p class="max-w-3xl mx-auto text-base md:text-lg text-slate-400 leading-relaxed mb-12">
-        Kumpulan karya terbaik siswa Rekayasa Perangkat Lunak. Mulai dari Website, Mobile App, UI/UX, Game, hingga AI Project yang dikembangkan selama proses belajar.
-      </p>
-
-      <!-- Stats Grid Layout -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
-        <div 
-          v-for="stat in stats" 
-          :key="stat.id"
-          class="p-5 rounded-2xl bg-dark-900/60 backdrop-blur-xl border border-dark-800 flex flex-col items-center justify-center text-center transition-all duration-300 hover:border-dark-700 hover:shadow-xl"
-        >
-          <div class="p-2.5 rounded-xl border mb-3" :class="stat.color">
-            <component :is="stat.icon" class="w-5 h-5" />
-          </div>
-          <span class="text-3xl font-extrabold text-white mb-1 tracking-tight">{{ stat.value }}</span>
-          <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">{{ stat.label }}</span>
+          <!-- Live Programmatic Archive Metrics (zero static vanity numbers) -->
+          <dl class="pt-5 border-t border-swiss-hairline w-full max-w-md lg:max-w-none mx-auto lg:mx-0 grid grid-cols-3 text-center lg:text-left">
+            <div class="px-2 sm:px-4 lg:pl-0 lg:pr-5">
+              <dt class="font-sans text-xs font-medium text-swiss-muted">Total Rilis</dt>
+              <dd class="mt-1 font-display font-black text-[22px] sm:text-[26px] tracking-[-0.03em] text-swiss-ink tabular-nums leading-none">
+                {{ pad(totalProjects) }}
+              </dd>
+            </div>
+            <div class="border-l border-swiss-hairline px-2 sm:px-4 lg:px-5">
+              <dt class="font-sans text-xs font-medium text-swiss-muted">Kategori</dt>
+              <dd class="mt-1 font-display font-black text-[22px] sm:text-[26px] tracking-[-0.03em] text-swiss-ink tabular-nums leading-none">
+                {{ pad(totalCategories) }}
+              </dd>
+            </div>
+            <div class="border-l border-swiss-hairline px-2 sm:px-4 lg:pl-5 lg:pr-0">
+              <dt class="font-sans text-xs font-medium text-swiss-muted">Open Collab</dt>
+              <dd class="mt-1 font-display font-black text-[22px] sm:text-[26px] tracking-[-0.03em] text-swiss-teal tabular-nums leading-none">
+                {{ pad(openCollabCount) }}
+              </dd>
+            </div>
+          </dl>
         </div>
       </div>
     </div>

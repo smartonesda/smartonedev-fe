@@ -1,11 +1,11 @@
 <script setup>
 import { Search, X } from 'lucide-vue-next'
 
-const props = defineProps({
+defineProps({
   modelValue: {
     type: String,
-    default: ''
-  }
+    default: '',
+  },
 })
 
 const emit = defineEmits(['update:modelValue'])
@@ -16,23 +16,24 @@ const clearSearch = () => {
 </script>
 
 <template>
-  <div class="relative w-full max-w-lg">
-    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-      <Search class="h-5 w-5 text-slate-500" />
-    </div>
-    <input 
-      type="text" 
+  <div class="relative w-full md:max-w-md">
+    <Search class="w-4 h-4 text-swiss-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+    <input
+      type="text"
       :value="modelValue"
       @input="emit('update:modelValue', $event.target.value)"
-      placeholder="Cari berdasarkan judul, teknologi, atau kategori..." 
-      class="block w-full pl-10 pr-10 py-3 bg-dark-900/60 backdrop-blur-md border border-dark-800 focus:border-primary/50 focus:ring-2 focus:ring-primary/20 rounded-2xl text-slate-200 placeholder-slate-500 text-sm transition-all outline-none"
+      placeholder="Cari berdasarkan judul, teknologi, atau kategori..."
+      aria-label="Cari guidebook"
+      class="w-full min-h-[44px] pl-10 pr-10 bg-swiss-ground border border-swiss-ink/30 focus:border-swiss-ink rounded-[2px] text-sm text-swiss-ink placeholder:text-swiss-muted transition-colors"
     />
-    <button 
-      v-if="modelValue" 
+    <button
+      v-if="modelValue"
+      type="button"
       @click="clearSearch"
-      class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-300"
+      aria-label="Hapus pencarian"
+      class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center text-swiss-muted hover:text-swiss-ink cursor-pointer"
     >
-      <X class="h-5 w-5" />
+      <X class="w-4 h-4" />
     </button>
   </div>
 </template>

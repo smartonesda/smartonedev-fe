@@ -2,15 +2,15 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { ChevronDown, SlidersHorizontal } from 'lucide-vue-next'
 
-const props = defineProps({
+defineProps({
   modelValue: {
     type: String,
-    required: true
+    required: true,
   },
   options: {
     type: Array,
-    required: true
-  }
+    required: true,
+  },
 })
 
 const emit = defineEmits(['update:modelValue'])
@@ -44,45 +44,38 @@ onUnmounted(() => {
 
 <template>
   <div class="relative inline-block text-left" ref="dropdownRef">
-    <!-- Trigger Button -->
-    <button 
+    <button
+      type="button"
       @click="toggleDropdown"
-      class="flex items-center gap-2 px-4 py-2.5 bg-dark-900/60 backdrop-blur-md border border-dark-800 hover:border-dark-700 rounded-xl text-slate-300 text-xs md:text-sm font-semibold transition-all duration-200 outline-none"
+      :aria-expanded="isOpen"
+      class="min-h-[44px] flex items-center gap-2 px-3.5 bg-swiss-ground border border-swiss-ink/30 hover:border-swiss-ink rounded-[2px] text-swiss-ink text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer"
     >
-      <SlidersHorizontal class="w-4 h-4 text-primary" />
+      <SlidersHorizontal class="w-3.5 h-3.5 text-swiss-crimson shrink-0" />
       <span>Urutkan: {{ modelValue }}</span>
-      <ChevronDown class="w-4 h-4 text-slate-500 transform transition-transform" :class="{ 'rotate-180': isOpen }" />
+      <ChevronDown
+        class="w-4 h-4 text-swiss-muted transition-transform duration-150"
+        :class="{ 'rotate-180': isOpen }"
+      />
     </button>
 
-    <!-- Dropdown Panel -->
-    <transition
-      enter-active-class="transition duration-100 ease-out"
-      enter-from-class="transform scale-95 opacity-0"
-      enter-to-class="transform scale-100 opacity-100"
-      leave-active-class="transition duration-75 ease-in"
-      leave-from-class="transform scale-100 opacity-100"
-      leave-to-class="transform scale-95 opacity-0"
+    <div
+      v-if="isOpen"
+      class="absolute right-0 mt-1.5 w-48 bg-swiss-ground border border-swiss-ink z-30 divide-y divide-swiss-hairline"
     >
-      <div 
-        v-if="isOpen" 
-        class="absolute right-0 mt-2 w-48 origin-top-right rounded-xl bg-dark-900 border border-dark-800 shadow-2xl z-20 overflow-hidden"
+      <button
+        v-for="opt in options"
+        :key="opt"
+        type="button"
+        @click="selectOption(opt)"
+        class="block w-full text-left px-4 py-2.5 text-sm transition-colors cursor-pointer"
+        :class="
+          modelValue === opt
+            ? 'bg-swiss-ink text-white font-bold'
+            : 'text-swiss-body hover:bg-swiss-paper hover:text-swiss-ink'
+        "
       >
-        <div class="py-1">
-          <button 
-            v-for="opt in options" 
-            :key="opt"
-            @click="selectOption(opt)"
-            class="block w-full text-left px-4 py-2 text-sm transition-colors duration-200"
-            :class="[
-              modelValue === opt 
-                ? 'bg-primary/10 text-primary font-bold' 
-                : 'text-slate-400 hover:bg-dark-800 hover:text-slate-200'
-            ]"
-          >
-            {{ opt }}
-          </button>
-        </div>
-      </div>
-    </transition>
+        {{ opt }}
+      </button>
+    </div>
   </div>
 </template>

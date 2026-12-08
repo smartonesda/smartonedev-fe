@@ -1,15 +1,12 @@
 <script setup>
 import { RouterView, useRouter } from 'vue-router'
 import { ref } from 'vue'
-import BugReportButton from '@/components/BugReportButton.vue'
 
 const transitionName = ref('slide-right')
 const router = useRouter()
 
 // Detect navigation direction for slide transitions
 router.beforeEach((to, from) => {
-  // If going to home (back from detail) → slide-left
-  // If going to project-detail → slide-right
   if (to.name === 'home' && from.name === 'project-detail') {
     transitionName.value = 'slide-left'
   } else if (to.name === 'project-detail') {
@@ -24,19 +21,19 @@ router.beforeEach((to, from) => {
   <div class="page-wrapper">
     <RouterView v-slot="{ Component, route }">
       <Transition :name="transitionName" mode="out-in">
-        <component :is="Component" :key="route.path" />
+        <component
+          :is="Component"
+          :key="route.path.startsWith('/dashboard') ? '/dashboard' : route.path"
+        />
       </Transition>
     </RouterView>
-
-    <!-- Global Floating Bug Report Button -->
-    <BugReportButton />
   </div>
 </template>
 
 <style>
 /* Prevent horizontal overflow during slide transitions */
 .page-wrapper {
-  overflow-x: hidden;
+  overflow-x: clip;
   position: relative;
 }
 

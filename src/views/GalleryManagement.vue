@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useGalleryStore } from '@/stores/gallery'
 import {
@@ -9,14 +9,17 @@ import {
   Loader2,
   AlertTriangle,
   Star,
-  Users,
-  ExternalLink,
-  X
+  ArrowUpRight,
+  Search,
+  Check,
+  X,
+  Images
 } from 'lucide-vue-next'
 
 const router = useRouter()
 const galleryStore = useGalleryStore()
 
+const searchQuery = ref('')
 const isDeleteModalOpen = ref(false)
 const isDeleting = ref(false)
 const projectToDelete = ref(null)
@@ -32,6 +35,17 @@ const showToast = (message, type = 'success') => {
 
 onMounted(() => {
   galleryStore.fetchProjects()
+})
+
+const filteredProjects = computed(() => {
+  const q = searchQuery.value.trim().toLowerCase()
+  if (!q) return galleryStore.projects
+  return galleryStore.projects.filter((project) => {
+    const title = (project.title || '').toLowerCase()
+    const author = (project.author || '').toLowerCase()
+    const category = (project.category || '').toLowerCase()
+    return title.includes(q) || author.includes(q) || category.includes(q)
+  })
 })
 
 const goToCreate = () => {
@@ -59,7 +73,7 @@ const confirmDelete = async () => {
     try {
       await galleryStore.deleteProject(projectToDelete.value.id)
       closeDeleteModal()
-      showToast(`"${deletedTitle}" berhasil dihapus! 🗑️`, 'success')
+      showToast(`"${deletedTitle}" berhasil dihapus.`, 'success')
     } catch (error) {
       console.error('Error deleting project:', error)
       showToast('Gagal menghapus karya. Coba lagi.', 'error')
@@ -71,166 +85,276 @@ const confirmDelete = async () => {
 </script>
 
 <template>
-  <div>
+  <div class="space-y-6">
     <!-- Toast Notification -->
     <Teleport to="body">
       <Transition name="toast">
-        <div v-if="toast.show"
-          class="fixed top-6 right-6 z-50 flex items-center gap-3 px-5 py-4 rounded-xl shadow-2xl border backdrop-blur-sm"
-          :class="toast.type === 'success'
-            ? 'bg-green-500/90 border-green-400 text-white'
-            : 'bg-red-500/90 border-red-400 text-white'">
-          <div class="w-6 h-6 flex items-center justify-center rounded-full bg-white/20">
-            <span v-if="toast.type === 'success'" class="text-lg">✓</span>
-            <span v-else class="text-lg">!</span>
-          </div>
-          <span class="font-medium">{{ toast.message }}</span>
-          <button @click="toast.show = false" class="ml-2 hover:bg-white/20 rounded-full p-1 transition-colors">
+        <div
+          v-if="toast.show"
+          role="status"
+          class="fixed top-5 right-5 z-50 max-w-sm bg-swiss-ink text-white border border-swiss-ink border-l-[4px] px-4 py-3.5 flex items-center gap-3"
+          :class="toast.type === 'success' ? 'border-l-swiss-teal' : 'border-l-swiss-crimson'"
+        >
+          <Check v-if="toast.type === 'success'" class="w-4 h-4 text-emerald-400 shrink-0" />
+          <AlertTriangle v-else class="w-4 h-4 text-swiss-dark-crimson shrink-0" />
+          <span class="text-sm font-medium leading-snug flex-1">{{ toast.message }}</span>
+          <button
+            type="button"
+            @click="toast.show = false"
+            aria-label="Tutup notifikasi"
+            class="p-1 text-swiss-dark-muted hover:text-white transition-colors"
+          >
             <X class="w-4 h-4" />
           </button>
         </div>
       </Transition>
     </Teleport>
-    <!-- Header -->
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 pb-6 border-b border-swiss-ink/15">
       <div>
-        <h1 class="text-3xl font-bold text-white mb-2">Galeri Karya</h1>
-        <p class="text-slate-400">Kelola project dan karya siswa</p>
+        <h1 class="font-display text-[1.75rem] sm:text-[2rem] font-extrabold tracking-[-0.03em] leading-[1.1] text-swiss-ink">
+          Galeri Karya
+        </h1>
+        <p class="mt-1.5 text-sm text-swiss-body">
+          Kelola daftar proyek dan karya siswa yang terbit di arsip SmartOneDev.
+        </p>
       </div>
-      <button @click="goToCreate"
-        class="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-primary to-primary-glow hover:opacity-90 text-white font-bold rounded-xl transition-all shadow-lg shadow-primary/25">
-        <Plus class="w-5 h-5" />
-        Tambah Karya
+      <button type="button" @click="goToCreate" class="swiss-btn-primary shrink-0">
+        <Plus class="w-4 h-4" />
+        <span>Tambah Karya</span>
       </button>
     </div>
 
-    <!-- Loading State -->
-    <div v-if="galleryStore.isLoading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <div v-for="n in 6" :key="n" class="bg-dark-900 border border-dark-800 rounded-xl overflow-hidden">
-        <div class="h-40 skeleton"></div>
+    <!-- Search & Count Toolbar -->
+    <div
+      v-if="!galleryStore.isLoading && galleryStore.projects.length > 0"
+      class="flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+    >
+      <div class="relative w-full sm:max-w-sm">
+        <Search class="w-4 h-4 text-swiss-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <input
+          v-model="searchQuery"
+          type="search"
+          placeholder="Cari judul, pembuat, atau kategori..."
+          class="w-full min-h-[42px] pl-10 pr-4 py-2 bg-swiss-ground border border-swiss-ink/25 rounded-[2px] text-sm text-swiss-ink placeholder:text-swiss-muted focus:outline-none focus:border-swiss-ink focus:ring-1 focus:ring-swiss-ink transition-colors"
+        />
+      </div>
+      <p class="font-mono text-xs uppercase tracking-[0.08em] text-swiss-muted tabular-nums">
+        Menampilkan {{ filteredProjects.length }} dari {{ galleryStore.projects.length }} karya
+      </p>
+    </div>
+
+    <!-- Loading Skeleton Grid -->
+    <div v-if="galleryStore.isLoading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div v-for="n in 6" :key="n" class="border border-swiss-ink/15 bg-swiss-ground">
+        <div class="aspect-[16/10] bg-swiss-paper-hover animate-pulse"></div>
         <div class="p-5 space-y-3">
-          <div class="skeleton h-6 w-3/4 rounded"></div>
-          <div class="skeleton h-4 w-full rounded"></div>
-          <div class="skeleton h-4 w-2/3 rounded"></div>
+          <div class="h-5 w-3/4 bg-swiss-paper-hover animate-pulse"></div>
+          <div class="h-3.5 w-full bg-swiss-paper-hover animate-pulse"></div>
+          <div class="h-3.5 w-2/3 bg-swiss-paper-hover animate-pulse"></div>
         </div>
       </div>
     </div>
 
-    <!-- Projects Grid -->
-    <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <div v-for="project in galleryStore.projects" :key="project.id"
-        class="bg-dark-900 border border-dark-800 rounded-xl overflow-hidden hover:border-primary/30 transition-all group">
-        <!-- Thumbnail -->
-        <div :class="`h-40 bg-gradient-to-br ${project.bg_gradient} relative overflow-hidden`">
-          <!-- Show image if available -->
-          <img v-if="project.image" :src="project.image" :alt="project.title"
-            class="absolute inset-0 w-full h-full object-cover" />
+    <!-- Empty State: No projects at all -->
+    <div
+      v-else-if="galleryStore.projects.length === 0"
+      class="border border-swiss-ink/20 border-t-2 border-t-swiss-ink bg-swiss-paper/60 px-6 py-16 text-center"
+    >
+      <div class="w-12 h-12 mx-auto mb-4 border border-swiss-ink/20 bg-swiss-ground flex items-center justify-center text-swiss-muted">
+        <Images class="w-6 h-6" />
+      </div>
+      <h2 class="font-display text-lg font-bold text-swiss-ink">Belum ada karya yang ditambahkan</h2>
+      <p class="mt-1.5 text-sm text-swiss-body max-w-md mx-auto mb-6">
+        Tambahkan proyek siswa pertama untuk menampilkannya di beranda dan galeri publik.
+      </p>
+      <button type="button" @click="goToCreate" class="swiss-btn-primary">
+        <Plus class="w-4 h-4" />
+        <span>Tambah Karya Pertama</span>
+      </button>
+    </div>
 
-          <!-- Hover overlay with actions -->
+    <!-- Empty Search Results -->
+    <div
+      v-else-if="filteredProjects.length === 0"
+      class="border border-swiss-ink/20 bg-swiss-paper/60 px-6 py-12 text-center"
+    >
+      <p class="text-sm font-semibold text-swiss-ink">Tidak ada karya yang cocok dengan "{{ searchQuery }}".</p>
+      <button
+        type="button"
+        @click="searchQuery = ''"
+        class="mt-4 swiss-btn-outline"
+      >
+        Reset Pencarian
+      </button>
+    </div>
+
+    <!-- Projects Grid -->
+    <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <article
+        v-for="project in filteredProjects"
+        :key="project.id"
+        class="border border-swiss-ink/20 bg-swiss-ground hover:border-swiss-ink transition-colors flex flex-col"
+      >
+        <!-- Thumbnail Plate -->
+        <div class="aspect-[16/10] bg-swiss-ink relative overflow-hidden border-b border-swiss-ink/15">
+          <img
+            v-if="project.image"
+            :src="project.image"
+            :alt="project.title"
+            class="w-full h-full object-cover"
+          />
           <div
-            class="absolute inset-0 bg-dark-950/0 group-hover:bg-dark-950/70 transition-all flex items-center justify-center gap-3 opacity-0 group-hover:opacity-100">
-            <button @click="goToEdit(project)"
-              class="p-3 bg-white rounded-xl text-dark-950 hover:scale-110 transition-transform shadow-lg" title="Edit">
-              <Pencil class="w-5 h-5" />
-            </button>
-            <button @click="openDeleteModal(project)"
-              class="p-3 bg-red-500 rounded-xl text-white hover:scale-110 transition-transform shadow-lg" title="Hapus">
-              <Trash2 class="w-5 h-5" />
-            </button>
+            v-else
+            class="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-swiss-ink text-white"
+          >
+            <span class="font-mono text-[11px] uppercase tracking-[0.14em] text-swiss-dark-muted">
+              {{ project.category || 'PROYEK RPL' }}
+            </span>
+            <span class="mt-1 font-display text-xl font-extrabold tracking-tight line-clamp-1">
+              {{ project.title }}
+            </span>
           </div>
 
-          <!-- Category Badge -->
-          <div class="absolute top-3 left-3">
-            <span
-              class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-dark-950/80 backdrop-blur-sm text-white">
+          <!-- Category Tag -->
+          <div class="absolute top-2.5 left-2.5">
+            <span class="inline-block font-mono text-[11px] font-semibold uppercase tracking-[0.08em] px-2 py-1 bg-swiss-ink/90 text-white border border-white/15">
               {{ project.category }}
             </span>
           </div>
 
-          <!-- Collab Badge -->
-          <div v-if="project.collab_open" class="absolute top-3 right-3">
-            <span
-              class="flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-full bg-green-500/20 backdrop-blur-sm text-green-400 border border-green-500/30">
-              <Users class="w-3 h-3" />
-              Open
+          <!-- Collab Status Tag -->
+          <div v-if="project.collab_open" class="absolute top-2.5 right-2.5">
+            <span class="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] px-2 py-1 bg-swiss-teal text-white">
+              <span class="w-1.5 h-1.5 rounded-full bg-white" aria-hidden="true"></span>
+              Open Collab
             </span>
           </div>
         </div>
 
-        <!-- Content -->
-        <div class="p-5">
-          <h3 class="text-lg font-bold text-white mb-2 line-clamp-1 group-hover:text-primary transition-colors">
+        <!-- Card Content -->
+        <div class="p-5 flex-1 flex flex-col">
+          <h2 class="font-display text-base font-bold tracking-[-0.015em] text-swiss-ink line-clamp-1">
             {{ project.title }}
-          </h3>
-          <p class="text-sm text-slate-400 mb-4 line-clamp-2 leading-relaxed">
+          </h2>
+          <p class="mt-1.5 text-sm text-swiss-body line-clamp-2 leading-relaxed flex-1">
             {{ project.description }}
           </p>
 
-          <!-- Tech Stack -->
-          <div class="flex flex-wrap gap-1.5 mb-4">
-            <span v-for="tech in project.tech?.slice(0, 3)" :key="tech"
-              class="text-xs text-slate-300 bg-dark-800 border border-dark-700 px-2 py-0.5 rounded font-mono">
-              {{ tech }}
-            </span>
-            <span v-if="project.tech?.length > 3" class="text-xs text-slate-500">
-              +{{ project.tech.length - 3 }}
-            </span>
-          </div>
+          <!-- Tech Stack Ledger -->
+          <p
+            v-if="project.tech?.length"
+            class="mt-4 font-mono text-[11px] text-swiss-muted truncate"
+          >
+            {{ project.tech.slice(0, 3).join(' · ') }}<span v-if="project.tech.length > 3"> · +{{ project.tech.length - 3 }}</span>
+          </p>
 
-          <!-- Footer -->
-          <div class="flex items-center justify-between pt-4 border-t border-dark-800">
-            <span class="text-sm text-slate-400">{{ project.author }}</span>
-            <div class="flex items-center gap-1 text-yellow-500 text-sm font-bold">
-              <Star class="w-4 h-4 fill-current" />
+          <!-- Author & Stars -->
+          <div class="mt-4 pt-3.5 border-t border-swiss-ink/10 flex items-center justify-between gap-3 text-xs">
+            <span class="font-medium text-swiss-body truncate">{{ project.author || 'Tim RPL' }}</span>
+            <span class="inline-flex items-center gap-1 font-mono font-semibold text-swiss-ink tabular-nums shrink-0">
+              <Star class="w-3.5 h-3.5 text-swiss-crimson" />
               {{ project.stars || 0 }}
-            </div>
+            </span>
           </div>
         </div>
-      </div>
 
-      <!-- Empty State -->
-      <div v-if="galleryStore.projects.length === 0" class="col-span-full text-center py-16">
-        <div class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-dark-800 flex items-center justify-center">
-          <Plus class="w-10 h-10 text-slate-500" />
+        <!-- Always-Visible Action Strip -->
+        <div
+          class="border-t border-swiss-ink/15 bg-swiss-paper/70 grid divide-x divide-swiss-ink/15"
+          :class="project.slug ? 'grid-cols-3' : 'grid-cols-2'"
+        >
+          <button
+            type="button"
+            @click="goToEdit(project)"
+            class="min-h-[42px] px-3 inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-swiss-ink hover:bg-swiss-ink hover:text-white transition-colors"
+          >
+            <Pencil class="w-3.5 h-3.5" />
+            <span>Edit</span>
+          </button>
+
+          <router-link
+            v-if="project.slug"
+            :to="`/project/${project.slug}`"
+            class="min-h-[42px] px-3 inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-swiss-body hover:bg-swiss-paper-hover hover:text-swiss-ink transition-colors"
+          >
+            <span>Lihat</span>
+            <ArrowUpRight class="w-3.5 h-3.5" />
+          </router-link>
+
+          <button
+            type="button"
+            @click="openDeleteModal(project)"
+            class="min-h-[42px] px-3 inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-swiss-crimson hover:bg-swiss-crimson hover:text-white transition-colors"
+          >
+            <Trash2 class="w-3.5 h-3.5" />
+            <span>Hapus</span>
+          </button>
         </div>
-        <p class="text-slate-400 mb-4 text-lg">Belum ada karya yang ditambahkan</p>
-        <button @click="goToCreate"
-          class="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-primary to-primary-glow text-white font-bold rounded-xl transition-all shadow-lg shadow-primary/25">
-          <Plus class="w-5 h-5" />
-          Tambah Karya Pertama
-        </button>
-      </div>
+      </article>
     </div>
 
     <!-- Delete Confirmation Modal -->
     <Teleport to="body">
-      <div v-if="isDeleteModalOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div class="absolute inset-0 bg-dark-950/80 backdrop-blur-sm" @click="closeDeleteModal"></div>
-        <div class="relative bg-dark-900 border border-dark-800 rounded-2xl w-full max-w-md p-8 shadow-2xl">
-          <div class="text-center">
-            <div class="w-16 h-16 mx-auto mb-5 rounded-full bg-red-500/10 flex items-center justify-center">
-              <AlertTriangle class="w-8 h-8 text-red-500" />
+      <div
+        v-if="isDeleteModalOpen"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="delete-project-title"
+      >
+        <div class="absolute inset-0 bg-swiss-ink/65" @click="closeDeleteModal"></div>
+        <div class="relative bg-swiss-ground border-2 border-swiss-ink border-t-[4px] border-t-swiss-crimson w-full max-w-md p-6 sm:p-7">
+          <div class="flex items-start gap-3.5">
+            <div class="w-10 h-10 bg-swiss-crimson-tint border border-swiss-crimson/30 flex items-center justify-center shrink-0">
+              <AlertTriangle class="w-5 h-5 text-swiss-crimson" />
             </div>
-            <h3 class="text-xl font-bold text-white mb-2">Hapus Karya?</h3>
-            <p class="text-slate-400 mb-6">
-              Apakah Anda yakin ingin menghapus <strong class="text-white">{{ projectToDelete?.title }}</strong>?
-              Tindakan ini tidak dapat dibatalkan.
-            </p>
-            <div class="flex gap-3">
-              <button @click="closeDeleteModal"
-                class="flex-1 px-4 py-3 bg-dark-800 hover:bg-dark-700 text-slate-300 font-medium rounded-xl transition-colors">
-                Batal
-              </button>
-              <button @click="confirmDelete" :disabled="isDeleting"
-                class="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl transition-colors disabled:opacity-50">
-                <Loader2 v-if="isDeleting" class="w-5 h-5 animate-spin" />
-                <Trash2 v-else class="w-5 h-5" />
-                Hapus
-              </button>
+            <div class="min-w-0">
+              <h3 id="delete-project-title" class="font-display text-lg font-bold text-swiss-ink">
+                Hapus Karya?
+              </h3>
+              <p class="mt-1.5 text-sm text-swiss-body leading-relaxed">
+                Anda yakin ingin menghapus <strong class="text-swiss-ink">{{ projectToDelete?.title }}</strong>?
+                Tindakan ini tidak dapat dibatalkan.
+              </p>
             </div>
+          </div>
+
+          <div class="mt-6 pt-5 border-t border-swiss-ink/15 flex items-center justify-end gap-3">
+            <button
+              type="button"
+              @click="closeDeleteModal"
+              class="swiss-btn-outline"
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              @click="confirmDelete"
+              :disabled="isDeleting"
+              class="swiss-btn-primary disabled:opacity-50"
+            >
+              <Loader2 v-if="isDeleting" class="w-4 h-4 animate-spin" />
+              <Trash2 v-else class="w-4 h-4" />
+              <span>{{ isDeleting ? 'Menghapus...' : 'Hapus Karya' }}</span>
+            </button>
           </div>
         </div>
       </div>
     </Teleport>
   </div>
 </template>
+
+<style scoped>
+.toast-enter-active,
+.toast-leave-active {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.toast-enter-from,
+.toast-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+</style>
