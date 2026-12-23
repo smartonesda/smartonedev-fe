@@ -14,6 +14,15 @@ useSeoMeta({
   title: 'Galeri Karya Siswa',
   description: 'Kumpulan karya perangkat lunak nyata siswa Rekayasa Perangkat Lunak SMKS Antartika 1 Sidoarjo.',
   path: '/karya',
+  jsonLd: {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Galeri Karya Siswa RPL | SmartOneDev',
+    url: 'https://smartonedev.smkantartika1sda.sch.id/karya',
+    description:
+      'Arsip karya perangkat lunak Web, Mobile, dan IoT siswa Rekayasa Perangkat Lunak SMKS Antartika 1 Sidoarjo.',
+    isPartOf: { '@id': 'https://smartonedev.smkantartika1sda.sch.id/#website' },
+  },
 })
 
 const projectStore = useProjectStore()

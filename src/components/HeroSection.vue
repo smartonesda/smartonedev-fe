@@ -9,7 +9,7 @@ import {
   Globe,
   Smartphone,
   Cpu,
-  GitBranch
+  GitBranch,
 } from 'lucide-vue-next'
 import { useProjectStore } from '@/modules/karya/stores/useProjectStore.js'
 import guidebooksData from '@/modules/learn/data/guidebooks.js'
@@ -25,7 +25,7 @@ const stageTabs = [
 const activeTab = ref('config')
 
 const liveProjectCount = computed(() =>
-  projectStore.projects && projectStore.projects.length > 0 ? projectStore.projects.length : 0
+  projectStore.projects && projectStore.projects.length > 0 ? projectStore.projects.length : 0,
 )
 
 const disciplines = [
@@ -86,26 +86,33 @@ onMounted(async () => {
     <div class="swiss-container py-5 sm:py-10 lg:py-12 xl:py-14">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 xl:gap-12 items-center">
         <!-- LEFT COLUMN: Symmetric Centered on Mobile/Tablet, Asymmetric Editorial on Desktop (6 cols) -->
-        <div class="lg:col-span-6 flex flex-col items-center text-center lg:items-start lg:text-left">
+        <div
+          class="lg:col-span-6 flex flex-col items-center text-center lg:items-start lg:text-left"
+        >
           <h1
-            class="font-display font-black text-swiss-ink tracking-[-0.036em] leading-[1.03] text-[clamp(2.25rem,4.7vw,4.2rem)] text-balance"
+            class="font-display font-black text-swiss-ink tracking-[-0.036em] leading-[1.15] text-[clamp(2.25rem,4.7vw,4.2rem)] text-balance"
           >
             Bangun Kode,<br />
             Rilis
             <span
               class="inline-block bg-swiss-crimson text-white px-2.5 sm:px-3 py-0.5 rounded-[2px] leading-[1.04] align-baseline"
             >
-              Karya Nyata
-            </span><br />
-            Siswa RPL.
+              Karya Nyata </span
+            ><br />
+            Siswa RPL
           </h1>
 
-          <p class="mt-3.5 sm:mt-5 text-[14.5px] sm:text-[16.5px] leading-[1.58] sm:leading-[1.62] text-swiss-body max-w-[46ch] mx-auto lg:mx-0">
-            Ruang rekayasa perangkat lunak terbuka SMKS Antartika 1 Sidoarjo untuk belajar lewat guidebook resmi, merilis aplikasi siswa, dan berkolaborasi langsung di GitHub.
+          <p
+            class="mt-3.5 sm:mt-5 text-[14.5px] sm:text-[16.5px] leading-[1.58] sm:leading-[1.62] text-swiss-body max-w-[46ch] mx-auto lg:mx-0"
+          >
+            Ruang rekayasa perangkat lunak terbuka SMKS Antartika 1 Sidoarjo untuk belajar lewat
+            guidebook resmi, merilis aplikasi siswa, dan berkolaborasi langsung di GitHub.
           </p>
 
           <!-- Primary & Secondary Actions -->
-          <div class="mt-5 sm:mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-3 w-full sm:w-auto">
+          <div
+            class="mt-5 sm:mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-3 w-full sm:w-auto"
+          >
             <RouterLink
               to="/karya"
               data-hero-action
@@ -132,22 +139,30 @@ onMounted(async () => {
           </div>
 
           <!-- Truthful Live Ecosystem Index Strip -->
-          <dl class="mt-5 pt-4 sm:mt-8 sm:pt-6 border-t border-swiss-hairline w-full max-w-md lg:max-w-none mx-auto lg:mx-0 grid grid-cols-3 text-center lg:text-left">
+          <dl
+            class="mt-5 pt-4 sm:mt-8 sm:pt-6 border-t border-swiss-hairline w-full max-w-md lg:max-w-none mx-auto lg:mx-0 grid grid-cols-3 text-center lg:text-left"
+          >
             <div class="px-2 sm:px-4 lg:pl-0 lg:pr-5">
               <dt class="font-sans text-xs font-medium text-swiss-muted">Disiplin RPL</dt>
-              <dd class="mt-1 font-display font-black text-[22px] sm:text-[26px] tracking-[-0.03em] text-swiss-ink tabular-nums leading-none">
+              <dd
+                class="mt-1 font-display font-black text-[22px] sm:text-[26px] tracking-[-0.03em] text-swiss-ink tabular-nums leading-none"
+              >
                 04
               </dd>
             </div>
             <div class="border-l border-swiss-hairline px-2 sm:px-4 lg:px-5">
               <dt class="font-sans text-xs font-medium text-swiss-muted">Guidebook</dt>
-              <dd class="mt-1 font-display font-black text-[22px] sm:text-[26px] tracking-[-0.03em] text-swiss-ink tabular-nums leading-none">
+              <dd
+                class="mt-1 font-display font-black text-[22px] sm:text-[26px] tracking-[-0.03em] text-swiss-ink tabular-nums leading-none"
+              >
                 {{ String(guidebooksData.length).padStart(2, '0') }}
               </dd>
             </div>
             <div class="border-l border-swiss-hairline px-2 sm:px-4 lg:pl-5 lg:pr-0">
               <dt class="font-sans text-xs font-medium text-swiss-muted">Repositori</dt>
-              <dd class="mt-1 font-display font-black text-[20px] sm:text-[24px] tracking-[-0.03em] text-swiss-crimson leading-none">
+              <dd
+                class="mt-1 font-display font-black text-[20px] sm:text-[24px] tracking-[-0.03em] text-swiss-crimson leading-none"
+              >
                 Open
               </dd>
             </div>
@@ -155,10 +170,7 @@ onMounted(async () => {
         </div>
 
         <!-- RIGHT COLUMN: Sculptural RPL Ecosystem Architectural Stage (6 cols, centered max-w on tablet) -->
-        <div
-          data-hero-thesis
-          class="lg:col-span-6 w-full max-w-2xl mx-auto lg:max-w-none lg:mx-0"
-        >
+        <div data-hero-thesis class="lg:col-span-6 w-full max-w-2xl mx-auto lg:max-w-none lg:mx-0">
           <!-- Outer Sculptural Architectural Frame with Signal Crimson Edge Backing -->
           <div class="relative pt-2.5 pl-2.5 sm:pt-3 sm:pl-3">
             <!-- Solid Geometric Crimson Structural Backing (echoes bold geometric energy cleanly without soft blur) -->
@@ -182,9 +194,11 @@ onMounted(async () => {
                 <button
                   v-for="tab in stageTabs"
                   :key="tab.id"
+                  :id="`hero-tab-${tab.id}`"
                   type="button"
                   role="tab"
                   :aria-selected="activeTab === tab.id"
+                  :aria-controls="`hero-panel-${tab.id}`"
                   @click="activeTab = tab.id"
                   class="relative min-h-[48px] px-2.5 sm:px-4 text-left flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer border-r border-white/10 last:border-r-0"
                   :class="
@@ -195,7 +209,9 @@ onMounted(async () => {
                 >
                   <span
                     class="font-mono text-[10.5px] sm:text-[11px] font-bold tabular-nums shrink-0"
-                    :class="activeTab === tab.id ? 'text-swiss-dark-crimson' : 'text-swiss-dark-muted'"
+                    :class="
+                      activeTab === tab.id ? 'text-swiss-dark-crimson' : 'text-swiss-dark-muted'
+                    "
                   >
                     {{ tab.num }}
                   </span>
@@ -215,10 +231,20 @@ onMounted(async () => {
               </div>
 
               <!-- TAB 01: INTERACTIVE TYPESCRIPT ECOSYSTEM SPECIFICATION -->
-              <div v-if="activeTab === 'config'" class="p-3.5 sm:p-6 flex flex-col justify-between sm:min-h-[372px]">
+              <div
+                v-if="activeTab === 'config'"
+                id="hero-panel-config"
+                role="tabpanel"
+                aria-labelledby="hero-tab-config"
+                class="p-3.5 sm:p-6 flex flex-col justify-between sm:min-h-[372px]"
+              >
                 <!-- Clean Code Spec Frame with Interactive Clickable Route Strings -->
-                <div class="bg-swiss-dark-surface border border-white/12 p-3 sm:p-5 font-mono text-[10.5px] xs:text-[11.5px] sm:text-[13px] leading-[1.72] sm:leading-[1.78] overflow-x-auto whitespace-nowrap">
-                  <div class="text-swiss-dark-muted mb-1">// smartonedev.smkantartika1sda.sch.id</div>
+                <div
+                  class="bg-swiss-dark-surface border border-white/12 p-3 sm:p-5 font-mono text-[10.5px] xs:text-[11.5px] sm:text-[13px] leading-[1.72] sm:leading-[1.78] overflow-x-auto whitespace-nowrap"
+                >
+                  <div class="text-swiss-dark-muted mb-1">
+                    // smartonedev.smkantartika1sda.sch.id
+                  </div>
                   <div>
                     <span class="text-swiss-dark-crimson">export const</span>
                     <span class="text-white font-semibold"> smartOneDev</span>
@@ -243,24 +269,31 @@ onMounted(async () => {
                     <span class="text-swiss-dark-muted">karya: </span>
                     <RouterLink
                       to="/karya"
-                      class="text-emerald-400 hover:underline decoration-emerald-400"
-                    >'/karya'</RouterLink>,
-                    <span v-if="liveProjectCount > 0" class="text-swiss-dark-muted"> // {{ String(liveProjectCount).padStart(2, '0') }} rilis</span>
+                      class="text-emerald-400 underline decoration-emerald-400/45 hover:decoration-emerald-400"
+                      >'/karya'</RouterLink
+                    >,
+                    <span v-if="liveProjectCount > 0" class="text-swiss-dark-muted">
+                      // {{ String(liveProjectCount).padStart(2, '0') }} rilis</span
+                    >
                   </div>
                   <div class="pl-8">
                     <span class="text-swiss-dark-muted">learn: </span>
                     <RouterLink
                       to="/learn"
-                      class="text-emerald-400 hover:underline decoration-emerald-400"
-                    >'/learn'</RouterLink>,
-                    <span class="text-swiss-dark-muted"> // {{ String(guidebooksData.length).padStart(2, '0') }} guidebook</span>
+                      class="text-emerald-400 underline decoration-emerald-400/45 hover:decoration-emerald-400"
+                      >'/learn'</RouterLink
+                    >,
+                    <span class="text-swiss-dark-muted">
+                      // {{ String(guidebooksData.length).padStart(2, '0') }} guidebook</span
+                    >
                   </div>
                   <div class="pl-8">
                     <span class="text-swiss-dark-muted">tracker: </span>
                     <RouterLink
                       to="/tracker"
-                      class="text-emerald-400 hover:underline decoration-emerald-400"
-                    >'/tracker'</RouterLink>,
+                      class="text-emerald-400 underline decoration-emerald-400/45 hover:decoration-emerald-400"
+                      >'/tracker'</RouterLink
+                    >,
                   </div>
                   <div class="pl-8">
                     <span class="text-swiss-dark-muted">github: </span>
@@ -268,19 +301,27 @@ onMounted(async () => {
                       href="https://github.com/smartonesda"
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="text-swiss-dark-crimson hover:underline"
-                    >'github.com/smartonesda'</a>
+                      class="text-swiss-dark-crimson underline decoration-swiss-dark-crimson/45 hover:decoration-swiss-dark-crimson"
+                      >'github.com/smartonesda'</a
+                    >
                   </div>
                   <div class="pl-4 text-swiss-dark-muted">},</div>
-                  <div class="text-swiss-dark-muted">} <span class="text-swiss-dark-crimson">as const</span>;</div>
+                  <div class="text-swiss-dark-muted">
+                    } <span class="text-swiss-dark-crimson">as const</span>;
+                  </div>
                 </div>
 
                 <!-- Interactive Quick-Jump Bar Inside Stage -->
-                <div class="mt-4 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
+                <div
+                  class="mt-4 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3"
+                >
                   <div class="flex items-center gap-2.5">
                     <img
-                      src="/assets/images/smartone-mark.png"
+                      src="/assets/images/smartone-mark-80.png"
                       alt=""
+                      width="20"
+                      height="20"
+                      decoding="async"
                       aria-hidden="true"
                       class="w-5 h-5 object-contain shrink-0"
                     />
@@ -301,7 +342,13 @@ onMounted(async () => {
               </div>
 
               <!-- TAB 02: 4 REAL RPL ENGINEERING DISCIPLINES -->
-              <div v-else-if="activeTab === 'tracks'" class="p-5 sm:p-6 flex flex-col justify-between min-h-[372px]">
+              <div
+                v-else-if="activeTab === 'tracks'"
+                id="hero-panel-tracks"
+                role="tabpanel"
+                aria-labelledby="hero-tab-tracks"
+                class="p-5 sm:p-6 flex flex-col justify-between min-h-[372px]"
+              >
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div
                     v-for="item in disciplines"
@@ -309,7 +356,9 @@ onMounted(async () => {
                     class="bg-swiss-dark-surface border border-white/15 p-4 flex flex-col justify-between gap-3 hover:border-swiss-crimson/70 transition-colors"
                   >
                     <div class="flex items-center justify-between gap-2">
-                      <span class="font-mono text-xs font-bold text-swiss-dark-crimson tabular-nums">
+                      <span
+                        class="font-mono text-xs font-bold text-swiss-dark-crimson tabular-nums"
+                      >
                         {{ item.code }}
                       </span>
                       <component :is="item.icon" class="w-4 h-4 text-swiss-dark-muted" />
@@ -325,7 +374,9 @@ onMounted(async () => {
                   </div>
                 </div>
 
-                <div class="mt-4 pt-4 border-t border-white/15 flex items-center justify-between gap-3">
+                <div
+                  class="mt-4 pt-4 border-t border-white/15 flex items-center justify-between gap-3"
+                >
                   <span class="font-sans text-xs text-swiss-dark-muted">
                     Kurikulum praktik berbasis proyek nyata
                   </span>
@@ -340,10 +391,18 @@ onMounted(async () => {
               </div>
 
               <!-- TAB 03: VERIFIED OPEN-SOURCE GIT CONTRIBUTION FLOW -->
-              <div v-else class="p-5 sm:p-6 flex flex-col justify-between min-h-[372px]">
+              <div
+                v-else
+                id="hero-panel-workflow"
+                role="tabpanel"
+                aria-labelledby="hero-tab-workflow"
+                class="p-5 sm:p-6 flex flex-col justify-between min-h-[372px]"
+              >
                 <div class="space-y-4">
                   <div class="bg-swiss-dark-surface border border-white/15 p-4">
-                    <div class="flex items-center justify-between gap-3 pb-3 border-b border-white/10">
+                    <div
+                      class="flex items-center justify-between gap-3 pb-3 border-b border-white/10"
+                    >
                       <span class="font-sans text-xs font-semibold text-swiss-dark-ink">
                         Repositori Guidebook SmartOneDev
                       </span>
@@ -357,31 +416,43 @@ onMounted(async () => {
                         <span>{{ copied ? 'Tersalin' : 'Salin' }}</span>
                       </button>
                     </div>
-                    <pre class="mt-3 font-mono text-xs leading-[1.7] text-swiss-dark-ink whitespace-pre-wrap break-all sm:whitespace-pre sm:break-normal"><code><span class="text-swiss-dark-crimson">$</span> {{ cloneCommand }}
+                    <pre
+                      class="mt-3 font-mono text-xs leading-[1.7] text-swiss-dark-ink whitespace-pre-wrap break-all sm:whitespace-pre sm:break-normal"
+                    ><code><span class="text-swiss-dark-crimson">$</span> {{ cloneCommand }}
 <span class="text-swiss-dark-crimson">$</span> cd guidebook
 <span class="text-swiss-dark-crimson">$</span> git checkout -b feat/materi-baru</code></pre>
                   </div>
 
-                  <ol class="border-t border-b border-white/15 divide-y divide-white/15 text-xs sm:text-[13px]">
+                  <ol
+                    class="border-t border-b border-white/15 divide-y divide-white/15 text-xs sm:text-[13px]"
+                  >
                     <li class="py-2.5 flex items-baseline gap-3">
-                      <span class="font-mono font-bold text-swiss-dark-crimson tabular-nums">01</span>
+                      <span class="font-mono font-bold text-swiss-dark-crimson tabular-nums"
+                        >01</span
+                      >
                       <span class="text-white font-semibold">Fork &amp; Clone</span>
                       <span class="text-swiss-dark-muted ml-auto">github.com/smartonesda</span>
                     </li>
                     <li class="py-2.5 flex items-baseline gap-3">
-                      <span class="font-mono font-bold text-swiss-dark-crimson tabular-nums">02</span>
+                      <span class="font-mono font-bold text-swiss-dark-crimson tabular-nums"
+                        >02</span
+                      >
                       <span class="text-white font-semibold">Feature Branch</span>
                       <span class="text-swiss-dark-muted ml-auto">Commit terstruktur</span>
                     </li>
                     <li class="py-2.5 flex items-baseline gap-3">
-                      <span class="font-mono font-bold text-swiss-dark-crimson tabular-nums">03</span>
+                      <span class="font-mono font-bold text-swiss-dark-crimson tabular-nums"
+                        >03</span
+                      >
                       <span class="text-white font-semibold">Pull Request &amp; Review</span>
                       <span class="text-swiss-dark-muted ml-auto">Mentoring lintas kelas</span>
                     </li>
                   </ol>
                 </div>
 
-                <div class="mt-4 pt-4 border-t border-white/15 flex items-center justify-between gap-3">
+                <div
+                  class="mt-4 pt-4 border-t border-white/15 flex items-center justify-between gap-3"
+                >
                   <RouterLink
                     to="/tracker"
                     class="font-sans text-xs font-medium text-swiss-dark-ink hover:text-white transition-colors"

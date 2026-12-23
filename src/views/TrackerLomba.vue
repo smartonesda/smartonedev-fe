@@ -46,8 +46,12 @@ const goBack = () => {
 
           <div class="flex items-center gap-2.5 min-w-0">
             <img
-              src="/assets/images/smartone-mark.png"
-              alt="SmartOneDev"
+              src="/assets/images/smartone-mark-80.png"
+              alt=""
+              width="28"
+              height="28"
+              decoding="async"
+              aria-hidden="true"
               class="w-7 h-7 object-contain shrink-0"
             />
             <div class="min-w-0">

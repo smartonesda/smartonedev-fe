@@ -6,23 +6,33 @@ export const useProjectStore = defineStore('projectShowcase', () => {
   const projects = ref([])
   const isLoading = ref(false)
   const error = ref(null)
+  let inFlightRequest = null
 
   const fetchProjects = async () => {
+    if (inFlightRequest) return inFlightRequest
+
     isLoading.value = true
     error.value = null
-    try {
-      projects.value = await ProjectService.getProjects()
-    } catch (err) {
-      error.value = 'Gagal memuat galeri karya'
-    } finally {
-      isLoading.value = false
-    }
+    inFlightRequest = ProjectService.getProjects()
+      .then((data) => {
+        projects.value = data
+        return data
+      })
+      .catch(() => {
+        error.value = 'Gagal memuat galeri karya'
+      })
+      .finally(() => {
+        isLoading.value = false
+        inFlightRequest = null
+      })
+
+    return inFlightRequest
   }
 
   return {
     projects,
     isLoading,
     error,
-    fetchProjects
+    fetchProjects,
   }
 })

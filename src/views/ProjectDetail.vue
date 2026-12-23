@@ -1,7 +1,9 @@
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import axios from 'axios'
+import { useSeoMeta } from '@/composables/useSeoMeta'
+import { optimizeImageUrl } from '@/utils/image.js'
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -36,6 +38,65 @@ const isLoading = ref(true)
 const currentScreenshot = ref(0)
 const isLightboxOpen = ref(false)
 const zoomLevel = ref(1)
+
+watch(
+  project,
+  (p) => {
+    if (!p) return
+    const slug = p.slug || p.id
+    const desc =
+      p.description ||
+      `Detail karya perangkat lunak ${p.title} oleh siswa RPL SMKS Antartika 1 Sidoarjo di SmartOneDev.`
+    useSeoMeta({
+      title: p.title,
+      description: desc,
+      image: p.image ? optimizeImageUrl(p.image, { width: 1200 }) : undefined,
+      type: 'article',
+      path: `/project/${slug}`,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'SoftwareApplication',
+            name: p.title,
+            description: desc,
+            applicationCategory: p.category || 'WebApplication',
+            author: {
+              '@type': 'Person',
+              name: p.author || 'Tim RPL SMKS Antartika 1 Sidoarjo',
+            },
+            image: p.image || undefined,
+            url: `https://smartonedev.smkantartika1sda.sch.id/project/${slug}`,
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              {
+                '@type': 'ListItem',
+                position: 1,
+                name: 'Beranda',
+                item: 'https://smartonedev.smkantartika1sda.sch.id/',
+              },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: 'Karya',
+                item: 'https://smartonedev.smkantartika1sda.sch.id/karya',
+              },
+              {
+                '@type': 'ListItem',
+                position: 3,
+                name: p.title,
+                item: `https://smartonedev.smkantartika1sda.sch.id/project/${slug}`,
+              },
+            ],
+          },
+        ],
+      },
+    })
+  },
+  { immediate: true },
+)
 
 const showPasswords = ref({})
 const copiedField = ref(null)
@@ -379,8 +440,11 @@ onUnmounted(() => {
                 class="relative aspect-[16/9] max-h-[540px] w-full bg-swiss-dark-surface border border-white/15 overflow-hidden cursor-zoom-in group flex items-center justify-center"
               >
                 <img
-                  :src="screenshotsList[currentScreenshot].url"
+                  :src="optimizeImageUrl(screenshotsList[currentScreenshot].url, { width: 1280 })"
                   :alt="screenshotsList[currentScreenshot].caption"
+                  width="1280"
+                  height="720"
+                  decoding="async"
                   class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-[1.01]"
                 />
 
@@ -438,7 +502,15 @@ onUnmounted(() => {
                   "
                   :aria-label="`Pilih pratinjau ${idx + 1}`"
                 >
-                  <img :src="item.url" :alt="item.caption" class="w-full h-full object-cover" />
+                  <img
+                    :src="optimizeImageUrl(item.url, { width: 240 })"
+                    :alt="item.caption"
+                    width="112"
+                    height="63"
+                    loading="lazy"
+                    decoding="async"
+                    class="w-full h-full object-cover"
+                  />
                 </button>
               </div>
             </div>

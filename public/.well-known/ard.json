@@ -1,0 +1,31 @@
+{
+  "specVersion": "0.9",
+  "host": {
+    "displayName": "SmartOneDev"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:smartonedev.smkantartika1sda.sch.id:portal:guide",
+      "displayName": "SmartOneDev Ecosystem Guide",
+      "type": "text/markdown; profile=\"urn:air:agent-skills\"",
+      "url": "https://smartonedev.smkantartika1sda.sch.id/llms.txt",
+      "description": "Ringkasan resmi ekosistem SmartOneDev SMKS Antartika 1 Sidoarjo mencakup portal galeri karya siswa RPL, Learn Center guidebook, tracker lomba, dan organisasi GitHub open-source.",
+      "representativeQueries": [
+        "Apa itu SmartOneDev SMKS Antartika 1 Sidoarjo?",
+        "Daftar karya siswa RPL SMKS Antartika 1 Sidoarjo",
+        "Panduan belajar TypeScript dan HTML5 di Learn Center SmartOneDev",
+        "Cara berkontribusi di repositori GitHub SmartOneDev"
+      ],
+      "tags": [
+        "smartonedev",
+        "rpl",
+        "smks-antartika-1-sidoarjo",
+        "showcase",
+        "guidebook",
+        "open-source"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-23T00:00:00Z"
+    }
+  ]
+}

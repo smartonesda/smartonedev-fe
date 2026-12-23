@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /dashboard
 Disallow: /login
+Content-Signal: search=yes, ai-input=yes
 
 Sitemap: https://smartonedev.smkantartika1sda.sch.id/sitemap.xml

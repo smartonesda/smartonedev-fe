@@ -23,8 +23,13 @@ const navLinks = [
         <div class="lg:col-span-5 flex flex-col items-start">
           <RouterLink to="/" class="flex items-center gap-3 mb-4">
             <img
-              src="/assets/images/smartone-mark.png"
-              alt="Emblem SmartOneDev"
+              src="/assets/images/smartone-mark-80.png"
+              alt=""
+              width="36"
+              height="36"
+              loading="lazy"
+              decoding="async"
+              aria-hidden="true"
               class="h-9 w-9 object-contain shrink-0"
             />
             <div class="flex flex-col">

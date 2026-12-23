@@ -1,5 +1,4 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { useAuthStore } from '@/stores/auth'
 
 // Views — only HomeView is eagerly loaded (landing page)
 import HomeView from '@/views/HomeView.vue'
@@ -113,8 +112,14 @@ const router = createRouter({
   }
 })
 
-// Navigation guards
-router.beforeEach((to, from, next) => {
+// Navigation guards — lazy-load auth store & axios only for protected/auth routes
+router.beforeEach(async (to, from, next) => {
+  if (!to.meta.requiresAuth && !to.meta.guest) {
+    next()
+    return
+  }
+
+  const { useAuthStore } = await import('@/stores/auth')
   const authStore = useAuthStore()
 
   // Setup axios interceptor for session expiry handling (runs once)

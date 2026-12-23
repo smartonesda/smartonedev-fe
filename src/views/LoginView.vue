@@ -22,6 +22,13 @@ const route = useRoute()
 const authStore = useAuthStore()
 const { FORM_URL } = useBugReport()
 
+useSeoMeta({
+  title: 'Login Admin',
+  description: 'Panel autentikasi admin SmartOneDev SMKS Antartika 1 Sidoarjo.',
+  path: '/login',
+  robots: 'noindex, nofollow',
+})
+
 const username = ref('')
 const password = ref('')
 const showPassword = ref(false)

@@ -1,16 +1,20 @@
-import axios from 'axios'
-
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api'
 
 export const ProjectService = {
   /**
-   * Fetch all projects from API
+   * Fetch all projects from API using native fetch (keeps axios off initial landing bundle)
    * @returns {Promise<Array>}
    */
   async getProjects() {
     try {
-      const response = await axios.get(`${API_URL}/gallery`)
-      return response.data.data || response.data || []
+      const response = await fetch(`${API_URL}/gallery`, {
+        headers: { Accept: 'application/json' },
+      })
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`)
+      }
+      const payload = await response.json()
+      return payload.data || payload || []
     } catch (err) {
       console.error('Failed to fetch projects via service:', err.message)
       throw err

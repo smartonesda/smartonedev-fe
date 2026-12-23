@@ -18,6 +18,14 @@
     <meta name="author" content="SmartOneDev Team" />
     <meta name="robots" content="index, follow" />
 
+    <!-- Performance Preconnect -->
+    <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
+    <link rel="dns-prefetch" href="https://res.cloudinary.com" />
+
+    <!-- Agentic Resource Discovery (ARD / AI Catalog) -->
+    <link rel="ai-catalog" type="application/ai-catalog+json" href="/.well-known/ai-catalog.json" />
+    <link rel="ard" type="application/ai-catalog+json" href="/.well-known/ard.json" />
+
     <!-- Favicons (Google Search compliant: multiples of 48px + root /favicon.ico) -->
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="shortcut icon" href="/favicon.ico" />
@@ -55,24 +63,52 @@
     <meta name="twitter:image" content="https://smartonedev.smkantartika1sda.sch.id/assets/images/light-smartone.png" />
     <meta name="twitter:image:alt" content="SmartOneDev — Ekosistem Developer Siswa RPL SMKS Antartika 1 Sidoarjo" />
 
-    <!-- Structured Data for Google Site Name & Organization Logo -->
+    <!-- Structured Data for Google Site Name, Organization & Search -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@graph": [
           {
             "@type": "WebSite",
+            "@id": "https://smartonedev.smkantartika1sda.sch.id/#website",
             "name": "SmartOneDev",
             "alternateName": ["SmartOne Dev", "RPL SMKS Antartika 1 Sidoarjo"],
-            "url": "https://smartonedev.smkantartika1sda.sch.id/"
+            "url": "https://smartonedev.smkantartika1sda.sch.id/",
+            "inLanguage": "id-ID",
+            "description": "Ruang publikasi karya perangkat lunak, guidebook belajar, dan kolaborasi open-source siswa Rekayasa Perangkat Lunak SMKS Antartika 1 Sidoarjo.",
+            "publisher": {
+              "@id": "https://smartonedev.smkantartika1sda.sch.id/#organization"
+            }
           },
           {
             "@type": "Organization",
+            "@id": "https://smartonedev.smkantartika1sda.sch.id/#organization",
             "name": "SmartOneDev",
+            "alternateName": "RPL SMKS Antartika 1 Sidoarjo",
             "url": "https://smartonedev.smkantartika1sda.sch.id/",
-            "logo": "https://smartonedev.smkantartika1sda.sch.id/favicon-192x192.png",
+            "email": "smks.antartika1.sda@gmail.com",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://smartonedev.smkantartika1sda.sch.id/favicon-192x192.png",
+              "width": 192,
+              "height": 192
+            },
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "Jl. Raya Siwalanpanji, Kec. Buduran",
+              "addressLocality": "Sidoarjo",
+              "addressRegion": "Jawa Timur",
+              "postalCode": "61252",
+              "addressCountry": "ID"
+            },
+            "parentOrganization": {
+              "@type": "EducationalOrganization",
+              "name": "SMKS Antartika 1 Sidoarjo",
+              "url": "https://smkantartika1sda.sch.id/"
+            },
             "sameAs": [
-              "https://github.com/smartonesda"
+              "https://github.com/smartonesda",
+              "https://www.instagram.com/rpl_smkantartika1sda/"
             ]
           }
         ]

@@ -15,6 +15,15 @@ useSeoMeta({
   title: 'Learn Center',
   description: 'Kumpulan guidebook resmi SmartOneDev untuk membantu siswa RPL belajar teknologi modern secara terstruktur.',
   path: '/learn',
+  jsonLd: {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Learn Center & Guidebook Resmi | SmartOneDev',
+    url: 'https://smartonedev.smkantartika1sda.sch.id/learn',
+    description:
+      'Kumpulan panduan pemrograman berbahasa Indonesia (TypeScript, HTML5) oleh jurusan RPL SMKS Antartika 1 Sidoarjo.',
+    isPartOf: { '@id': 'https://smartonedev.smkantartika1sda.sch.id/#website' },
+  },
 })
 
 const search = ref('')

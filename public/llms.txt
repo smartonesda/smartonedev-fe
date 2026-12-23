@@ -1,0 +1,30 @@
+# SmartOneDev — Ekosistem Developer Siswa RPL SMKS Antartika 1 Sidoarjo
+
+> SmartOneDev adalah ruang publikasi karya perangkat lunak, guidebook belajar resmi, pelacak kompetisi lomba, dan kolaborasi open-source siswa jurusan Rekayasa Perangkat Lunak (RPL) SMKS Antartika 1 Sidoarjo, Jawa Timur, Indonesia.
+
+## Portal Utama
+
+- [Beranda SmartOneDev](https://smartonedev.smkantartika1sda.sch.id/): Ringkasan ekosistem developer siswa RPL SMKS Antartika 1 Sidoarjo, disiplin rekayasa perangkat lunak, indeks rilis karya, dan alur kolaborasi GitHub.
+- [Galeri Karya Siswa (/karya)](https://smartonedev.smkantartika1sda.sch.id/karya): Etalase dan arsip proyek digital siswa RPL mencakup aplikasi Web, Mobile, dan IoT beserta stack teknologi, pembuat, dan status open collaboration.
+- [Learn Center (/learn)](https://smartonedev.smkantartika1sda.sch.id/learn): Kumpulan guidebook pemrograman resmi berbahasa Indonesia yang disusun terbuka oleh tim RPL SMKS Antartika 1 Sidoarjo.
+- [Tracker Lomba RPL (/tracker)](https://smartonedev.smkantartika1sda.sch.id/tracker): Papan pemantauan jadwal, pendaftaran, dan perkembangan kompetisi/LKS siswa RPL.
+
+## Guidebook Resmi
+
+- [TypeScript Guidebook](https://typescript-guidebook.vercel.app): Panduan belajar TypeScript modern berbahasa Indonesia dari dasar hingga praktik produksi perangkat lunak (level pemula, estimasi 12 jam).
+- [HTML5 Guidebook](https://html5-guidebook.vercel.app): Panduan belajar HTML5 lengkap berbahasa Indonesia untuk siswa SMK RPL dan pemula (level pemula, estimasi 12 jam).
+
+## Fokus Disiplin RPL
+
+- **Web Engineering**: HTML5, CSS3, TypeScript, Vue.js 3, Node.js, Laravel, PostgreSQL.
+- **Mobile Apps**: Flutter, Dart, REST API, Firebase.
+- **IoT & Embedded**: ESP32, C++, MQTT, RFID & Sensor.
+- **Open Source & Git**: Fork, Feature Branch, Pull Request, dan Code Review lintas angkatan.
+
+## Repositori & Kontak
+
+- [Organisasi GitHub SmartOneDev](https://github.com/smartonesda): Kode sumber terbuka, guidebook resmi, dan proyek kolaborasi siswa RPL.
+- [Repositori Guidebook](https://github.com/smartonesda/guidebook): Repositori materi pembelajaran resmi SmartOneDev.
+- [Instagram RPL SMKS Antartika 1 Sidoarjo](https://www.instagram.com/rpl_smkantartika1sda/): Informasi kegiatan dan publikasi jurusan RPL.
+- **Lokasi**: Jl. Raya Siwalanpanji, Kec. Buduran, Kabupaten Sidoarjo, Jawa Timur 61252.
+- **Email**: smks.antartika1.sda@gmail.com

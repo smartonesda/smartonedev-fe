@@ -1,6 +1,7 @@
 <script setup>
 import { ArrowRight, Star } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
+import { optimizeImageUrl, buildImageSrcset } from '@/utils/image.js'
 
 const router = useRouter()
 
@@ -39,9 +40,14 @@ const goToDetail = () => {
     <div class="relative aspect-[16/10] w-full bg-swiss-ink border-b border-swiss-hairline overflow-hidden shrink-0">
       <img
         v-if="project.image"
-        :src="project.image"
+        :src="optimizeImageUrl(project.image, { width: 720 })"
+        :srcset="buildImageSrcset(project.image, [400, 640, 800])"
+        sizes="(min-width: 1024px) 380px, (min-width: 768px) 46vw, 94vw"
         :alt="project.title"
+        width="640"
+        height="400"
         loading="lazy"
+        decoding="async"
         class="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
       />
 

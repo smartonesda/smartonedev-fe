@@ -3,6 +3,7 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-vue-next'
 import { useProjectStore } from '@/modules/karya/stores/useProjectStore.js'
+import { optimizeImageUrl, buildImageSrcset } from '@/utils/image.js'
 
 const router = useRouter()
 const projectStore = useProjectStore()
@@ -101,12 +102,14 @@ const filteredProjects = computed(() => {
 
 const projectKey = (project) => String(project?.slug || project?.id || '')
 const expandedKey = ref(projectKey(fallbackProjects[0]))
+const openedKeys = ref(new Set([expandedKey.value]))
 
 watch(
   filteredProjects,
   (list) => {
     if (list.length > 0 && !list.some((p) => projectKey(p) === expandedKey.value)) {
       expandedKey.value = projectKey(list[0])
+      openedKeys.value.add(expandedKey.value)
     }
   },
   { immediate: true }
@@ -120,7 +123,9 @@ watch(availableTabs, (tabs) => {
 
 const toggleRow = (project) => {
   const key = projectKey(project)
-  expandedKey.value = expandedKey.value === key ? '' : key
+  const next = expandedKey.value === key ? '' : key
+  expandedKey.value = next
+  if (next) openedKeys.value.add(next)
 }
 
 const navigateToDetail = (project) => {
@@ -272,18 +277,25 @@ onMounted(async () => {
                     @click="navigateToDetail(project)"
                     role="button"
                     tabindex="0"
+                    :aria-label="`Lihat detail proyek ${project.title}`"
                     @keydown.enter="navigateToDetail(project)"
+                    @keydown.space.prevent="navigateToDetail(project)"
                     class="border border-swiss-ink/30 bg-swiss-ground aspect-[16/10] w-full overflow-hidden relative cursor-pointer group/plate"
                   >
                     <img
-                      v-if="project.image"
-                      :src="project.image"
+                      v-if="project.image && (expandedKey === projectKey(project) || openedKeys.has(projectKey(project)))"
+                      :src="optimizeImageUrl(project.image, { width: 660 })"
+                      :srcset="buildImageSrcset(project.image, [400, 660, 760])"
+                      sizes="(min-width: 1024px) 380px, (min-width: 768px) 40vw, 370px"
                       :alt="project.title"
+                      width="640"
+                      height="400"
                       class="w-full h-full object-cover object-top transition-transform duration-300 group-hover/plate:scale-[1.02]"
                       loading="lazy"
+                      decoding="async"
                     />
                     <div
-                      v-else
+                      v-else-if="!project.image"
                       class="w-full h-full bg-swiss-ink text-white p-4 flex flex-col justify-between select-none"
                     >
                       <span class="font-mono text-[10px] font-bold uppercase text-swiss-dark-crimson">

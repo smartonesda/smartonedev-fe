@@ -24,6 +24,13 @@ const handleScroll = () => {
     const currentScrollY = Math.max(0, window.scrollY)
     isScrolled.value = currentScrollY > 16
 
+    if (currentScrollY === 0) {
+      scrollProgress.value = 0
+      if (isHome.value) activeHomeAnchor.value = 'beranda'
+      ticking = false
+      return
+    }
+
     const docHeight = document.documentElement.scrollHeight - window.innerHeight
     scrollProgress.value = docHeight > 0 ? Math.min(100, Math.max(0, (currentScrollY / docHeight) * 100)) : 0
 
@@ -54,7 +61,6 @@ const closeMobileMenu = () => {
 
 onMounted(() => {
   window.addEventListener('scroll', handleScroll, { passive: true })
-  handleScroll()
 })
 
 onUnmounted(() => {
@@ -78,13 +84,16 @@ onUnmounted(() => {
       <RouterLink
         to="/"
         class="flex items-center gap-2.5 sm:gap-3 group shrink-0 min-w-0"
-        aria-label="SmartOneDev Beranda"
       >
         <img
-          src="/assets/images/smartone-mark.png"
-          alt="Emblem SmartOneDev"
+          src="/assets/images/smartone-mark-80.png"
+          alt=""
+          width="40"
+          height="40"
+          aria-hidden="true"
           class="h-8 sm:h-10 w-8 sm:w-10 object-contain shrink-0"
           fetchpriority="high"
+          decoding="async"
         />
         <div class="flex flex-col min-w-0">
           <span class="font-display font-extrabold text-[17px] sm:text-[19px] tracking-[-0.03em] text-swiss-ink leading-none">
