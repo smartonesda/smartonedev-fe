@@ -70,13 +70,17 @@ const copyClone = async () => {
   }
 }
 
-onMounted(async () => {
+onMounted(() => {
   if (projectStore.projects.length === 0) {
-    try {
-      await projectStore.fetchProjects()
-    } catch {
-      // Handled gracefully
-    }
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        if (projectStore.projects.length === 0) {
+          projectStore.fetchProjects().catch(() => {
+            // Handled gracefully
+          })
+        }
+      }, 0)
+    })
   }
 })
 </script>

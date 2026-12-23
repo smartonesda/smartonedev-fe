@@ -106,6 +106,10 @@ const router = createRouter({
         }, 400)
       })
     }
+    // Skip redundant scrollTo({ top: 0 }) on initial page load (avoids forced reflow during mount)
+    if (!from.matched.length) {
+      return false
+    }
     return new Promise((resolve) => {
       setTimeout(() => resolve({ top: 0 }), 350)
     })

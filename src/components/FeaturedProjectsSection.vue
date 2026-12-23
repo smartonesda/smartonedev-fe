@@ -211,7 +211,7 @@ onMounted(async () => {
       </div>
 
       <!-- Loading State -->
-      <div v-if="projectStore.isLoading && projectStore.projects.length === 0" class="divide-y divide-swiss-hairline py-2">
+      <div v-if="projectStore.isLoading && projectStore.projects.length === 0" class="divide-y divide-swiss-hairline py-2 min-h-[340px]">
         <div v-for="n in 2" :key="n" class="py-5 flex items-center gap-4">
           <div class="w-8 h-4 bg-swiss-hairline"></div>
           <div class="w-56 h-5 bg-swiss-hairline"></div>

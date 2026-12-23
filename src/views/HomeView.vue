@@ -5,10 +5,16 @@ import NavbarComponent from '@/components/NavbarComponent.vue'
 import HeroSection from '@/components/HeroSection.vue'
 import { useSeoMeta } from '@/composables/useSeoMeta'
 
-// Below-fold sections mounted progressively across short frames to keep TBT near zero
-const FeaturedProjectsSection = defineAsyncComponent(
-  () => import('@/components/FeaturedProjectsSection.vue'),
-)
+// Load FeaturedProjectsSection before LearnSection so Desktop never flashes LearnSection above Karya
+let featuredPromise = null
+const loadFeaturedProjects = () => {
+  if (!featuredPromise) {
+    featuredPromise = import('@/components/FeaturedProjectsSection.vue')
+  }
+  return featuredPromise
+}
+
+const FeaturedProjectsSection = defineAsyncComponent(loadFeaturedProjects)
 const LearnSection = defineAsyncComponent(() => import('@/components/LearnSection.vue'))
 const TechMarquee = defineAsyncComponent(() => import('@/components/TechMarquee.vue'))
 const AboutSection = defineAsyncComponent(() => import('@/components/AboutSection.vue'))
@@ -25,16 +31,26 @@ const mountStage = ref(route.hash ? TOTAL_STAGES : 0)
 onMounted(() => {
   if (mountStage.value >= TOTAL_STAGES) return
 
-  const advance = () => {
+  const advanceRemaining = () => {
     if (mountStage.value < TOTAL_STAGES) {
       mountStage.value += 1
       if (mountStage.value < TOTAL_STAGES) {
-        setTimeout(advance, 0)
+        setTimeout(advanceRemaining, 0)
       }
     }
   }
 
-  requestAnimationFrame(() => setTimeout(advance, 0))
+  // Wait until HeroSection has painted (rAF -> setTimeout), then mount FeaturedProjects strictly before LearnSection
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      loadFeaturedProjects()
+        .catch(() => {})
+        .finally(() => {
+          mountStage.value = 1
+          setTimeout(advanceRemaining, 0)
+        })
+    }, 0)
+  })
 })
 
 useSeoMeta({
